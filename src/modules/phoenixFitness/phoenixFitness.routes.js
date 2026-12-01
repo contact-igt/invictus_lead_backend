@@ -1,5 +1,6 @@
-import { FRANCHISE_LANDING_SOURCE } from "./phoenixFitnessSources.js";
+import { BRANCH_LANDING_SOURCE, FRANCHISE_LANDING_SOURCE } from "./phoenixFitnessSources.js";
 import express from "express";
+import Joi from "joi";
 import {
   exportPhoenixFitnessLeads,
   getPhoenixFitnessLeads,
@@ -38,6 +39,33 @@ const registerWebsiteLead = (options = {}) => async (req, res, next) => {
     return res.status(result.duplicate ? 200 : 201).json({ success: true, ...result });
   } catch (error) { return next(error); }
 };
+
+const branchLeadSchema = Joi.object({
+  requestId: Joi.string().guid({ version: "uuidv4" }).required(),
+  name: Joi.string().trim().min(2).max(150).required(),
+  mobile_number: Joi.string().pattern(/^\+91\d{10}$/).required(),
+  branch: Joi.string().valid("Nallurhalli", "Kannamangala", "Budegere Cross").required(),
+  ...Object.fromEntries(
+    ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id"]
+      .map((field) => [field, Joi.string().trim().max(500).allow("").optional()]),
+  ),
+}).unknown(false).required();
+
+router.post("/branch/register", resolvePublicTenantForModule("phoenix_fitness"), async (req, res, next) => {
+  const { error, value } = branchLeadSchema.validate(req.body);
+  if (error) return res.status(400).json({ success: false, message: "Invalid branch enquiry." });
+  const { requestId, mobile_number, ...data } = value;
+  try {
+    const result = await createPhoenixFitnessWebsiteLead(
+      { requestId, formType: "Free Trial", data: { ...data, utm_source: data.utm_source?.slice(0, 255), phone: mobile_number } },
+      req.publicTenantId,
+      { sourceProvider: BRANCH_LANDING_SOURCE },
+    );
+    return res.status(result.duplicate ? 200 : 201).json({ success: true, ...result });
+  } catch (error) {
+    return next(error);
+  }
+});
 
 router.post("/website/register", resolvePublicTenantForModule("phoenix_fitness"), registerWebsiteLead());
 router.post(
