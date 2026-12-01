@@ -31,6 +31,7 @@ import VlsBusinessLawRouter from "./modules/vlsBusinessLaw/vlsBusinessLaw.routes
 import VlsEconomicLawsRouter from "./modules/vlsEconomicLaws/vlsEconomicLaws.routes.js";
 import VlsContactRouter from "./modules/vls/vlsContact/vlsContact.routes.js";
 import VlsCourseDetailsRouter from "./modules/vls/vlsCourseDetails/vlsCourseDetails.routes.js";
+import VlsAssessmentRouter from "./modules/vlsAssessment/vlsAssessment.routes.js";
 import { startVlsSheetSyncScheduler } from "./modules/vls/vlsSheetSync.service.js";
 import { ensurePixelEyeLeadStateCurrentDayColumn } from "./database/migrations/ensurePixelEyeLeadStateCurrentDay.js";
 import { ensurePixelEyeLeadStateLeadIdColumn } from "./database/migrations/ensurePixelEyeLeadStateLeadId.js";
@@ -214,6 +215,7 @@ app.use("/api/v1/vls-business-law", VlsBusinessLawRouter);
 app.use("/api/v1/vls-economic-laws", VlsEconomicLawsRouter);
 app.use("/api/v1/vls-contact", VlsContactRouter);
 app.use("/api/v1/vls-course-details", VlsCourseDetailsRouter);
+app.use("/api/v1/vls-assessment", VlsAssessmentRouter);
 app.use("/api/v1/aarav-eye-care", AaravEyeCareRouter);
 app.use("/api/v1/antardrashti-netralaya", AntardrashtiNetralayaRouter);
 app.use("/api/v1/rio", RioRouter);

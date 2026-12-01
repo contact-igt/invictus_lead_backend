@@ -17,6 +17,8 @@ export const tableName = {
   VLS_ECONOMIC_LAWS: "vls_economic_laws_leads",
   VLS_CONTACT: "vls_contact_leads",
   VLS_COURSE_DETAILS: "vls_course_leads",
+  VLS_ASSESSMENT_APPLICATIONS: "vls_assessment_applications",
+  VLS_ASSESSMENT_ANSWERS: "vls_assessment_answers",
   PIXELEYE: "pixel_eyes",
   PIXELEYE_WEBSITE_LEADS: "pixel_eye_website_leads",
   PIXELEYE_LEAD_STATE: "pixel_eye_lead_states",
