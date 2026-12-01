@@ -24,5 +24,9 @@ router.get("/", handle(async (req, res) => {
 router.get("/:id", handle(async (req, res) => {
   res.json({ success: true, data: await service.getApplication(req.params.id, req.tenant.id) });
 }));
+router.delete("/:id", handle(async (req, res) => {
+  await service.deleteApplication(req.params.id, req.tenant.id);
+  res.json({ success: true });
+}));
 
 export default router;

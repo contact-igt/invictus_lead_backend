@@ -39,7 +39,19 @@ export const listApplications = async (query, clientId) => {
     limit,
     offset: (page - 1) * limit,
   });
-  return { data: rows, pagination: { page, limit, total: count, totalPages: Math.ceil(count / limit) } };
+  // Answers are listed only for submitted assessments.
+  const completedIds = rows.filter((row) => row.assessment_status === "completed").map((row) => row.id);
+  const answers = completedIds.length
+    ? await db.VlsAssessmentAnswer.findAll({
+      where: { application_id: { [Op.in]: completedIds } },
+      attributes: ["application_id", "question_slot", "question_text", "selected_answer"],
+    })
+    : [];
+  const data = rows.map((row) => ({
+    ...row.get({ plain: true }),
+    answers: answers.filter((answer) => answer.application_id === row.id),
+  }));
+  return { data, pagination: { page, limit, total: count, totalPages: Math.ceil(count / limit) } };
 };
 
 export const getSummary = async (query, clientId) => {
@@ -64,7 +76,16 @@ export const getApplication = async (id, clientId) => {
   return { application, answers };
 };
 
-export const exportApplications = async (query, clientId) => {
+export const deleteApplication = async (id, clientId) => {
+  await db.sequelize.transaction(async (transaction) => {
+    const application = await db.VlsAssessmentApplication.findOne({ where: { id, client_id: clientId }, attributes: ["id"], transaction });
+    if (!application) throw Object.assign(new Error("Application not found"), { status: 404 });
+    await db.VlsAssessmentAnswer.destroy({ where: { application_id: application.id }, transaction });
+    await db.VlsAssessmentApplication.destroy({ where: { id: application.id, client_id: clientId }, transaction });
+  });
+};
+
+export const exportApplications =async (query, clientId) => {
   const applications = await db.VlsAssessmentApplication.findAll({
     where: buildWhere(query, clientId),
     attributes: LIST_FIELDS,
