@@ -32,6 +32,7 @@ import VlsEconomicLawsRouter from "./modules/vlsEconomicLaws/vlsEconomicLaws.rou
 import VlsContactRouter from "./modules/vls/vlsContact/vlsContact.routes.js";
 import VlsCourseDetailsRouter from "./modules/vls/vlsCourseDetails/vlsCourseDetails.routes.js";
 import VlsAssessmentRouter from "./modules/vlsAssessment/vlsAssessment.routes.js";
+import { startVlsAssessmentSheetSyncScheduler } from "./modules/vlsAssessment/vlsAssessmentSheetSync.service.js";
 import { startVlsSheetSyncScheduler } from "./modules/vls/vlsSheetSync.service.js";
 import { ensurePixelEyeLeadStateCurrentDayColumn } from "./database/migrations/ensurePixelEyeLeadStateCurrentDay.js";
 import { ensurePixelEyeLeadStateLeadIdColumn } from "./database/migrations/ensurePixelEyeLeadStateLeadId.js";
@@ -184,6 +185,7 @@ const connect_mysql = async () => {
     startRioSheetSyncScheduler();
     startPixelEyeSheetSyncScheduler();
     startVlsSheetSyncScheduler();
+    startVlsAssessmentSheetSyncScheduler();
     startAaravEyeCareSheetSyncScheduler();
     startNeyaniDeliveryScheduler();
     startPhoenixFitnessSheetSyncScheduler();
