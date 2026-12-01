@@ -143,6 +143,38 @@ assert.match(rows[1][16], /^Question: .+\nSelected answer: /s);
 assert.ok(rows[1].slice(16).every(Boolean), "nine answers on the first applicant's row");
 assert.ok(rows[2].slice(16).every((cell) => cell === ""), "second applicant untouched");
 
+// Repeating a request adds nothing: same registration, same submission, extra retries.
+const again = await service.register({ request_id: id, full_name: "First Person", mobile }, 1);
+assert.equal(again.created, false);
+assert.equal((await service.complete(id, mobile, 1)).completed, false);
+await Promise.all([1, 2, 3].map(() => sync.attemptAssessmentSheetSync(1)));
+await sync.retryAssessmentSheetSyncs();
+assert.deepEqual([applications.length, answers.length, rows.length], [2, 9, 3]);
+
+// A resend after a lost reply is accepted without a second row.
+applications[0].sheet_sync_status = "queued";
+assert.equal(await sync.attemptAssessmentSheetSync(1), true);
+assert.equal(rows.length, 3);
+
+// The admin table receives exactly what was saved, on the right applicant.
+const admin = await import("../modules/vlsAssessment/vlsAssessmentAdmin.service.js");
+db.VlsAssessmentApplication.findAndCountAll = async () => ({
+  rows: applications.map((item) => ({ ...item, get: () => ({ ...item }) })), count: applications.length,
+});
+const listAnswers = db.VlsAssessmentAnswer.findAll;
+db.VlsAssessmentAnswer.findAll = async ({ where }) => answers.filter((item) => where.application_id[Op.in].includes(item.application_id));
+const listed = (await admin.listApplications({}, 1)).data;
+db.VlsAssessmentAnswer.findAll = listAnswers;
+assert.deepEqual(listed.map((item) => item.answers.length), [9, 0]);
+for (const answer of listed[0].answers) {
+  assert.equal(rows[1][15 + answer.question_slot], `Question: ${answer.question_text}\nSelected answer: ${answer.selected_answer}`);
+}
+
+// The optional form choices reach their sheet columns.
+await service.register({ request_id: randomUUID(), full_name: "Third Person", mobile: "+919876543212", email: "c@example.com", professional_status: "Law graduate", learning_objective: "Improve drafting", joining_timeline: "Upcoming batch", contact_consent: true }, 1);
+await settle();
+assert.deepEqual(rows[3].slice(11, 13), ["Improve drafting", "Upcoming batch"]);
+
 // Rows from before this change are left alone.
 applications[1].sheet_sync_status = "pending";
 assert.equal(await sync.attemptAssessmentSheetSync(applications[1].id), false);
