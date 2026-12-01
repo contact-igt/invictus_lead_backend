@@ -96,7 +96,7 @@ export const exportApplications =async (query, clientId) => {
   const header = [
     "S.No", "Name", "Mobile", "Email", "Professional Status", "Learning Objective", "Joining Timeline",
     "Marketing Consent", "Assessment Status", "Registered At", "Completed At",
-    ...slots.flatMap((slot) => [`Question ${slot}`, `Answer ${slot}`]),
+    ...slots.flatMap(() => ["Question", "Answer"]),
   ];
   const lines = applications.map((application, index) => [
     index + 1, application.full_name, application.mobile, application.email, application.professional_status,
