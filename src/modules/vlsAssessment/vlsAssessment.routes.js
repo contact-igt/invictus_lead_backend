@@ -1,0 +1,11 @@
+import express from "express";
+import { resolvePublicTenantForModule } from "../../middlewares/auth/publicTenantMiddleware.js";
+import { register, resume, start, saveAnswer, complete } from "./vlsAssessment.controller.js";
+const router = express.Router();
+router.use(resolvePublicTenantForModule("vls_law"));
+router.post("/register", register);
+router.post("/resume", resume);
+router.post("/start", start);
+router.put("/:requestId/answers", saveAnswer);
+router.post("/:requestId/complete", complete);
+export default router;
