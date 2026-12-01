@@ -13,7 +13,15 @@ export const VlsAssessmentApplicationTable = (Sequelize, sequelize) => sequelize
   contact_consent: { type: Sequelize.BOOLEAN, allowNull: false },
   marketing_consent: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false },
   page_key: { type: Sequelize.STRING(100), allowNull: false, defaultValue: "decoding-of-practice" },
-  assigned_questions: { type: Sequelize.JSON, allowNull: true },
+  assigned_questions: {
+    type: Sequelize.JSON,
+    allowNull: true,
+    // MariaDB returns JSON columns as text.
+    get() {
+      const stored = this.getDataValue("assigned_questions");
+      return typeof stored === "string" ? JSON.parse(stored) : stored;
+    },
+  },
   current_question: { type: Sequelize.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
   assessment_status: { type: Sequelize.STRING(32), allowNull: false, defaultValue: "registered" },
   started_at: { type: Sequelize.DATE, allowNull: true },
