@@ -1,4 +1,4 @@
-import { WEBSITE_SOURCE } from "./phoenixFitnessSources.js";
+import { BRANCH_LANDING_SOURCE, WEBSITE_SOURCE } from "./phoenixFitnessSources.js";
 import db from "../../database/index.js";
 import { attemptPhoenixFitnessSheetSync } from "./phoenixFitnessSheetSync.service.js";
 
@@ -11,7 +11,7 @@ export const createPhoenixFitnessWebsiteLead = async ({ formType, data, requestI
       name: data.name, mobile_number: data.phone || data.mobile,
       branch: data.branch || null, utm_source: data.utm_source || "website",
       source_provider: options.sourceProvider ?? WEBSITE_SOURCE, form_type: formType, website_data: data,
-      sheet_sync_status: "pending", runo_sync_status: "pending",
+      sheet_sync_status: "pending", runo_sync_status: options.sourceProvider === BRANCH_LANDING_SOURCE ? "skipped" : "pending",
     },
   });
   // The database is the acceptance boundary; a downstream outage never loses the enquiry.

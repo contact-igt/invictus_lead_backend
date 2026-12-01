@@ -1,4 +1,4 @@
-import { FRANCHISE_LANDING_SOURCE, WEBSITE_DELIVERY_SOURCES } from "./phoenixFitnessSources.js";
+import { BRANCH_LANDING_SOURCE, FRANCHISE_LANDING_SOURCE, WEBSITE_DELIVERY_SOURCES } from "./phoenixFitnessSources.js";
 import cron from "node-cron";
 import { attemptPhoenixFitnessRunoSync, retryPendingPhoenixFitnessRunoSyncs } from "./phoenixFitnessRuno.service.js";
 import { Op } from "sequelize";
@@ -20,11 +20,19 @@ export const buildPhoenixFitnessSheetPayload = (lead) => ({
 
 export const sendPhoenixFitnessSheetRecord = async (lead, { fetchImpl = fetch, timeoutMs = TIMEOUT_MS } = {}) => {
   const websiteLead = WEBSITE_DELIVERY_SOURCES.includes(lead.source_provider);
-  const url = lead.source_provider === FRANCHISE_LANDING_SOURCE
+  const branchLead = lead.source_provider === BRANCH_LANDING_SOURCE;
+  const jsonPayload = websiteLead || branchLead;
+  const url = branchLead
+    ? process.env.PHOENIX_BRANCH_SHEET_URL
+    : lead.source_provider === FRANCHISE_LANDING_SOURCE
     ? FRANCHISE_LANDING_SHEET_URL
     : websiteLead ? WEBSITE_SHEET_URL : WEBHOOK_URL;
-  if (!url) throw new Error("Website Google Sheets URL is not configured.");
-  const payload = websiteLead ? {
+  if (!url) throw new Error("Phoenix Fitness Google Sheets URL is not configured.");
+  const payload = branchLead ? {
+    ...lead.website_data, name: lead.name, mobile_number: lead.mobile_number,
+    branch: lead.branch, utm_source: lead.utm_source, requestId: lead.website_request_id,
+    submittedAt: new Date(lead.created_at).toISOString(),
+  } : websiteLead ? {
     ...lead.website_data, name: lead.name, phone: lead.mobile_number, mobile: lead.mobile_number,
     formType: lead.form_type, submittedAt: new Date(lead.created_at).toISOString(),
     timestamp: new Date(lead.created_at).toISOString(), leadId: lead.id, requestId: lead.website_request_id,
@@ -33,12 +41,16 @@ export const sendPhoenixFitnessSheetRecord = async (lead, { fetchImpl = fetch, t
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetchImpl(url, {
-      method: "POST", headers: { "Content-Type": websiteLead ? "application/json" : "application/x-www-form-urlencoded" },
-      body: websiteLead ? JSON.stringify(payload) : new URLSearchParams(payload).toString(), signal: controller.signal,
+      method: "POST", headers: { "Content-Type": jsonPayload ? "application/json" : "application/x-www-form-urlencoded" },
+      body: jsonPayload ? JSON.stringify(payload) : new URLSearchParams(payload).toString(), signal: controller.signal,
     });
     if (!response.ok) throw new Error(`Google Sheets webhook responded with status ${response.status}.`);
     const body = await response.text();
-    if (websiteLead) {
+    if (branchLead) {
+      let result;
+      try { result = JSON.parse(body); } catch { throw new Error("Branch Sheets webhook returned invalid JSON."); }
+      if (result?.ok !== true) throw new Error("Branch Sheets webhook rejected the row.");
+    } else if (websiteLead) {
       let result;
       try { result = JSON.parse(body); } catch { throw new Error("Website Sheets webhook returned invalid JSON."); }
       if (result?.success === false || (result?.success !== true && result?.result !== "success" && result?.status !== "success")) throw new Error("Google Sheets webhook rejected the row.");
@@ -58,7 +70,7 @@ export const sendPhoenixFitnessSheetRecord = async (lead, { fetchImpl = fetch, t
 
 const nextRetryAt = (attempts) => new Date(Date.now() + Math.min(60_000 * 2 ** Math.max(0, attempts - 1), MAX_RETRY_DELAY_MS));
 export const attemptPhoenixFitnessSheetSync = async (lead, options) => {
-  if (WEBSITE_DELIVERY_SOURCES.includes(lead.source_provider)) {
+  if (lead.source_provider === BRANCH_LANDING_SOURCE || WEBSITE_DELIVERY_SOURCES.includes(lead.source_provider)) {
     const [claimed] = await db.PhoenixFitness.update({ sheet_sync_status: "syncing", sheet_sync_next_attempt_at: new Date(Date.now() + 120000) }, {
       where: { id: lead.id, client_id: lead.client_id,
         sheet_sync_status: { [Op.in]: ["pending", "failed", "syncing"] },
