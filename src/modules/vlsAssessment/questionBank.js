@@ -1,4 +1,4 @@
-import banks from "../../../../decoding-of-practice-2/lib/server/vls-banks.json" with { type: "json" };
+import banks from "./vls-banks.json" with { type: "json" };
 
 const pick = (questions, count, subject) => [...questions]
   .sort(() => Math.random() - 0.5)
