@@ -1,0 +1,846 @@
+{
+  "version": "vls-source-2026-11-26.4",
+  "banks": [
+    {
+      "subject": "Bharatiya Nyaya Sanhita",
+      "title": "BNS Test-1",
+      "source": "https://forms.gle/uDXmfLzNhKAwXEkw7",
+      "questions": [
+        {
+          "id": "bns-396923611",
+          "prompt": "1) Ravi goes to Kumar’s house as a guest. While Kumar is in another room,\nRavi sees Kumar’s gold ring on the table. Ravi dishonestly puts the ring in his\npocket and leaves the house without Kumar’s consent. What offence has Ravi\ncommitted?",
+          "choices": [
+            "a) Extortion",
+            "b) Theft",
+            "c) Criminal intimidation",
+            "d) Mischief"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Ravi dishonestly moved Kumar’s movable property from Kumar’s possession without consent."
+        },
+        {
+          "id": "bns-1447666874",
+          "prompt": "2) Karthik is walking on the road while holding his mobile phone in his hand.\nSuresh suddenly comes on a bike, grabs the mobile phone from Karthik’s\nhand, and quickly escapes. What offence has Suresh committed?",
+          "choices": [
+            "a) Theft",
+            "b) Snatching",
+            "c) Criminal trespass",
+            "d) Defamation"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Suresh suddenly and quickly grabbed movable property from Karthik’s possession."
+        },
+        {
+          "id": "bns-1165738513",
+          "prompt": "3) Ramesh threatens to publish a false and defamatory statement about Kumar\nunless Kumar gives him ₹50,000. Out of fear, Kumar gives the money to\nRamesh. What offence has Ramesh committed?",
+          "choices": [
+            "a) Theft",
+            "b) Extortion",
+            "c) Robbery",
+            "d) Dacoity"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Ramesh intentionally put Kumar in fear of injury to his reputation and dishonestly induced him to deliver money."
+        },
+        {
+          "id": "bns-639945336",
+          "prompt": "4) Ravi takes Kumar’s mobile phone from his hand. When Kumar tries to stop\nhim, Ravi pushes Kumar down, causes hurt, and runs away with the phone.\nWhat offence has Ravi committed?",
+          "choices": [
+            "a) Theft",
+            "b) Robbery",
+            "c) Extortion",
+            "d) Dacoity"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Theft becomes robbery when the offender causes or attempts to cause hurt, death, wrongful restraint, or fear of instant hurt/death while committing theft or carrying away stolen property."
+        },
+        {
+          "id": "bns-875545047",
+          "prompt": "5) Ravi, Suresh, Mohan, Karthik and Bala stop Kumar on a road. They threaten\nhim with knives and forcibly take away his gold chain and mobile phone. What\noffence have they committed?",
+          "choices": [
+            "a) Theft",
+            "b) Extortion",
+            "c) Dacoity",
+            "d) Robbery"
+          ],
+          "correct": 2,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Five persons jointly committed robbery; therefore, it becomes dacoity."
+        },
+        {
+          "id": "bns-1029137827",
+          "prompt": "6) Arun sees that Kumar accidentally drops his purse containing money on the\nroad. Arun first picks it up thinking that he will return it to Kumar, but later\ndecides to keep the money for himself. What offence has Arun committed?",
+          "choices": [
+            "a) Criminal breach of trust",
+            "b) Dishonest misappropriation of property",
+            "c) Robbery",
+            "d) Criminal intimidation"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Arun initially picked up the purse innocently, but later dishonestly converted it to his own use."
+        },
+        {
+          "id": "bns-1118593008",
+          "prompt": "7) Ravi gives his laptop to Suresh for safe custody while he goes out of\nstation. Suresh promises to return it after one month. Instead, Suresh\ndishonestly sells the laptop and uses the money for himself. What offence has\nSuresh committed?",
+          "choices": [
+            "a) Dishonest misappropriation of property",
+            "b) Criminal breach of trust",
+            "c) Mischief",
+            "d) Criminal Trespass"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "bns-998173677",
+          "prompt": "8) Ravi steals Kumar’s mobile phone and sells it to Suresh for a very low price.\nSuresh knows that the phone was stolen, but still buys it and keeps it. What\noffence has Suresh committed?",
+          "choices": [
+            "a) Dishonest misappropriation of property",
+            "b) Dishonestly receiving or retaining stolen property",
+            "c) Mischief",
+            "d) Defamation"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Suresh knew that the mobile phone was stolen property, yet he dishonestly received and retained it."
+        },
+        {
+          "id": "bns-1757380634",
+          "prompt": "9) Ravi falsely tells Kumar that he is a government officer and asks Kumar to\ngive him a costly mobile phone on credit. Ravi already knows that he has no\nintention to pay for it. What offence has Ravi committed?",
+          "choices": [
+            "a) Theft",
+            "b) Cheating",
+            "c) Criminal trespass",
+            "d) Criminal Misappropriation of property"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "bns-94172965",
+          "prompt": "10) Ravi goes to a bank and falsely introduces himself as Kumar, a rich\nbusinessman. Believing Ravi’s false identity, the bank officer allows him to\nobtain a loan. What offence has Ravi committed?",
+          "choices": [
+            "a) Theft",
+            "b) Cheating by personation",
+            "c) Mischief",
+            "d) Criminal trespass"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Ravi cheated by pretending to be another person and obtained benefit by using that false identity."
+        },
+        {
+          "id": "bns-1287737045",
+          "prompt": "11) Ravi gets angry with Kumar and intentionally breaks the glass windows of\nKumar’s shop, causing damage to the shop property. What offence has Ravi\ncommitted?",
+          "choices": [
+            "a) Theft",
+            "b) Mischief",
+            "c) Cheating",
+            "d) Criminal breach of trust"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "bns-526603495",
+          "prompt": "12) Ravi enters Kumar’s private agricultural land without permission, intending\nto threaten Kumar and annoy him because of a previous dispute. What offence\nhas Ravi committed?",
+          "choices": [
+            "a) Theft",
+            "b) Criminal trespass",
+            "c) Cheating",
+            "d) Defamation"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Ravi entered property in Kumar’s possession with intent to intimidate or annoy him."
+        },
+        {
+          "id": "bns-691464883",
+          "prompt": "13) Ravi wants to enter Kumar’s house to commit theft. Instead of using the\nmain door, Ravi makes a hole in the wall of Kumar’s house and puts his hand\ninside to take a gold chain kept near the wall. What offence has Ravi\ncommitted?",
+          "choices": [
+            "a) Simple criminal trespass only",
+            "b) House-breaking",
+            "c) Defamation",
+            "d) Cheating"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "bns-1205094125",
+          "prompt": "14) Ravi digs a deep pit on a walking path and covers it with leaves, knowing\nthat a person walking there may fall into it and die. Kumar walks over it, falls\ninto the pit, and dies. What offence has Ravi committed?",
+          "choices": [
+            "a) Culpable homicide",
+            "b) Wrongful restraint",
+            "c) Voluntarily causing hurt",
+            "d) Murder"
+          ],
+          "correct": 0,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "bns-2038321681",
+          "prompt": "15) Ravi points a loaded gun at Kumar and shoots him in the chest with the\nintention of killing him. Kumar dies on the spot. What offence has Ravi\ncommitted?",
+          "choices": [
+            "a) Murder",
+            "b) Voluntarily causing hurt",
+            "c) Wrongful restraint",
+            "d) Culpable Homicide"
+          ],
+          "correct": 0,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Ravi intentionally caused Kumar’s death by shooting him."
+        },
+        {
+          "id": "bns-530190879",
+          "prompt": "16) Ravi wants to kill Kumar. He shoots at Kumar, but the bullet misses Kumar\nand hits Suresh, who was standing nearby. Suresh dies. Which provision\napplies to Ravi’s act?",
+          "choices": [
+            "a) Culpable homicide by causing death of person other than intended person",
+            "b) Causing death by negligence",
+            "c) Murder",
+            "d) Wrongful restraint"
+          ],
+          "correct": 0,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "bns-93601234",
+          "prompt": "17) Ravi drives his car at very high speed in a crowded market area without\nproper care. He loses control and hits Kumar, who dies due to the accident.\nRavi had no intention to kill Kumar. What offence has Ravi committed?",
+          "choices": [
+            "a) Murder",
+            "b) Culpable homicide",
+            "c) Causing death by negligence",
+            "d) Voluntarily causing hurt"
+          ],
+          "correct": 2,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Ravi caused Kumar’s death by a rash and negligent act, but there was no intention or knowledge to cause death."
+        },
+        {
+          "id": "bns-1708753860",
+          "prompt": "18) Ravi repeatedly instigates Kumar to end his life and tells him that suicide is\nthe only solution to his problems. Because of Ravi’s instigation, Kumar\ncommits suicide. What offence has Ravi committed?",
+          "choices": [
+            "a) Abetment of suicide",
+            "b) Causing death by negligence",
+            "c) Murder",
+            "d) Wrongful restraint"
+          ],
+          "correct": 0,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "bns-2012210995",
+          "prompt": "19) Ravi slaps Kumar during a quarrel. Kumar suffers bodily pain, but there is\nno fracture or serious injury. What has Ravi caused?",
+          "choices": [
+            "a) Hurt",
+            "b) Murder",
+            "c) Grievous hurt",
+            "d) Wrongful confinement"
+          ],
+          "correct": 0,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Ravi caused bodily pain to Kumar, which comes within the meaning of hurt."
+        },
+        {
+          "id": "bns-351296984",
+          "prompt": "20) Ravi angrily punches Kumar on his face during a quarrel, intending to\ncause bodily pain. Kumar suffers pain and swelling, but no fracture. What\noffence has Ravi committed?",
+          "choices": [
+            "a) Voluntarily causing hurt",
+            "b) Grievous hurt",
+            "c) Wrongful restraint",
+            "d) Assault"
+          ],
+          "correct": 0,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "bns-425181456",
+          "prompt": "21) Ravi hits Kumar on his face with a stone during a fight. Kumar’s tooth is\nfractured because of the blow. Which category of hurt is caused?",
+          "choices": [
+            "a) Hurt",
+            "b) Grievous hurt",
+            "c) Wrongful restraint",
+            "d) Assault"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "bns-1361156271",
+          "prompt": "22) Ravi intentionally hits Kumar’s face with an iron rod, knowing that the blow\nis likely to permanently disfigure Kumar’s face. Kumar suffers permanent\nfacial disfiguration. What offence has Ravi committed?",
+          "choices": [
+            "a) Voluntarily causing grievous hurt",
+            "b) Voluntarily causing hurt",
+            "c) Wrongful restraint",
+            "d) Assault"
+          ],
+          "correct": 0,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "bns-2099016704",
+          "prompt": "23) Ravi blocks a public pathway through which Kumar has a lawful right to\nwalk. Ravi does not believe in good faith that he has any right to block the\npath. Kumar is prevented from going through that path. What offence has Ravi\ncommitted?",
+          "choices": [
+            "a) Wrongful restraint",
+            "b) Wrongful confinement",
+            "c) Criminal force",
+            "d) Assault"
+          ],
+          "correct": 0,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Ravi voluntarily obstructed Kumar from proceeding in a direction in which Kumar had a right to proceed."
+        },
+        {
+          "id": "bns-1864303542",
+          "prompt": "24) Ravi asks Kumar to enter a room and then locks the door from outside.\nKumar is unable to leave the room and cannot move beyond the room’s four\nwalls. What offence has Ravi committed?",
+          "choices": [
+            "a) Wrongful restraint",
+            "b) Wrongful confinement",
+            "c) Assault",
+            "d) Voluntarily causing hurt"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Ravi prevented Kumar from going beyond a fixed boundary by locking him inside the room."
+        },
+        {
+          "id": "bns-457041702",
+          "prompt": "25) Ravi intentionally pushes Kumar in a crowded street without Kumar’s\nconsent, intending to annoy and frighten him. What offence has Ravi\ncommitted?",
+          "choices": [
+            "a) Criminal force",
+            "b) Wrongful restraint",
+            "c) Hurt",
+            "d) Kidnapping"
+          ],
+          "correct": 0,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied",
+          "feedback": "Ravi intentionally used force against Kumar without his consent, intending to cause fear or annoyance."
+        }
+      ]
+    },
+    {
+      "subject": "Property Law",
+      "title": "Property Law TEST",
+      "source": "https://forms.gle/Z3MkZiWjhpTRAd1Z7",
+      "questions": [
+        {
+          "id": "property-976739477",
+          "prompt": "1. Which section of the Registration Act deals with documents whose registration is compulsory?",
+          "choices": [
+            "Section 17",
+            "Section 18",
+            "Section 23",
+            "Section 49"
+          ],
+          "correct": 0,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-2089630320",
+          "prompt": "2. In accordance with Registration Act 1908, except in the case of wills, a document must ordinarily be presented for registration before the registering officer within:",
+          "choices": [
+            "15 days from execution",
+            "30 days from execution",
+            "4 months from execution",
+            "1 year from execution"
+          ],
+          "correct": 2,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-140695163",
+          "prompt": "3. With regard to Registration Act 1908, A document relating to land should generally be registered in the office where:",
+          "choices": [
+            "The buyer resides",
+            "The seller resides",
+            "The property is situated",
+            "The advocate’s office is situated"
+          ],
+          "correct": 2,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-1913787257",
+          "prompt": "4.  Who can present a document for registration under the Registration Act 1908?",
+          "choices": [
+            "Only the purchaser",
+            "Only the village officer",
+            "The executant, claimant, representative, assign or authorised agent",
+            "Any stranger"
+          ],
+          "correct": 2,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-642316299",
+          "prompt": "5.  A mortgage by deposit of title deeds is commonly known as:",
+          "choices": [
+            "English mortgage",
+            "Usufructuary mortgage",
+            "Equitable mortgage",
+            "Simple gift"
+          ],
+          "correct": 2,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-960801775",
+          "prompt": "6.A lease under the Transfer of Property Act is a transfer of:",
+          "choices": [
+            "Ownership absolutely",
+            "Right to enjoy immovable property for a certain time or in perpetuity",
+            "Right to inherit property",
+            "Criminal liability"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-971483191",
+          "prompt": "7.  The doctrine of lis pendens under Section 52 of the Transfer of Property Act means:",
+          "choices": [
+            "Property involved in a pending suit should not be transferred so as to affect rights in litigation",
+            "Every transfer during suit is always valid against all parties",
+            "Only movable property is affected",
+            "Registration is unnecessary during litigation"
+          ],
+          "correct": 0,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-1366128380",
+          "prompt": "8. The main object of the Tamil Nadu Regulation of Rights and Responsibilities of Landlords and Tenants Act, 2017 is to:",
+          "choices": [
+            "Abolish all private tenancies",
+            "Balance the rights and responsibilities of landlords and tenants",
+            "Transfer all rented properties to Government",
+            "Regulate agricultural land ceiling"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-601326020",
+          "prompt": "9. After commencement of the Tamil Nadu Regulation of Rights and Responsibilities of Landlords and Tenants Act 2017, letting or taking premises on rent should generally be done by:",
+          "choices": [
+            "Oral promise",
+            "Written tenancy agreement",
+            "Mere payment of advance",
+            "Verbal permission from neighbour"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-1393520446",
+          "prompt": "10. According to Tamil Nadu Regulation of Rights and Responsibilities of Landlords and Tenants Act 2017, which authority is connected with registration/information of tenancy agreement?",
+          "choices": [
+            "Rent Authority",
+            "Election Commission",
+            "Labour Court",
+            "Motor Accident Claims Tribunal"
+          ],
+          "correct": 0,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-1559949476",
+          "prompt": "11. The Tamil Nadu Land Reforms (Fixation of Ceiling on Land) Act 1961 was enacted mainly to reduce:",
+          "choices": [
+            "Court fees",
+            "Concentration of agricultural land in the hands of few persons",
+            "Criminal offences",
+            "Income-tax rates"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-49384592",
+          "prompt": "12. According to Tamil Nadu Land Reforms (Fixation of Ceiling on Land) Act 1961, “Ceiling area” means:",
+          "choices": [
+            "Maximum extent of land a person may lawfully hold under the Act",
+            "Roof area of a building",
+            "Area of a rented shop",
+            "Municipal road area"
+          ],
+          "correct": 0,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-286820766",
+          "prompt": "13. According to Tamil Nadu Land Reforms (Fixation of Ceiling on Land) Act 1961 , Land held beyond the ceiling limit is generally called:",
+          "choices": [
+            "Patta land",
+            "Surplus land",
+            "Road land",
+            "House site only"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-843715068",
+          "prompt": "14. Under the Transfer of Property Act, 1882, “transfer of property” mainly means:",
+          "choices": [
+            "Transfer by will after death",
+            "Transfer by a living person to another living person",
+            "Confiscation by Government",
+            "Attachment by Court"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-2045445222",
+          "prompt": "15. Which of the following generally cannot be transferred under the Transfer of Property Act?",
+          "choices": [
+            "House",
+            "Agricultural land",
+            "Mere right to sue",
+            "Leasehold right"
+          ],
+          "correct": 2,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-1143396013",
+          "prompt": "16. A condition in a sale deed saying “the buyer shall never sell the property to anyone” is generally:",
+          "choices": [
+            "Valid absolutely",
+            "Void as a restraint on alienation",
+            "A criminal offence",
+            "A mortgage"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-970086568",
+          "prompt": "17. A mortgage is a transfer of interest in specific immovable property mainly for:",
+          "choices": [
+            "Gift",
+            "Security for payment of debt or performance of obligation",
+            "Adoption",
+            "Partition"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-2007978307",
+          "prompt": "18. With regard to Indian Stamp Act 1899, the process by which an insufficiently stamped document is taken custody of by an authority is called:",
+          "choices": [
+            "Registration",
+            "Mutation",
+            "Impounding",
+            "Execution"
+          ],
+          "correct": 2,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-1476177619",
+          "prompt": "19. A lease under the Transfer of Property Act is a transfer of:",
+          "choices": [
+            "Ownership forever",
+            "Right to enjoy immovable property for a certain time or in perpetuity",
+            "Right to sue only",
+            "Right to inherit property"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        },
+        {
+          "id": "property-1650422781",
+          "prompt": "20. Specific performance means:",
+          "choices": [
+            "Punishing the accused",
+            "Compelling actual performance of a contract",
+            "Cancelling all documents automatically",
+            "Granting divorce"
+          ],
+          "correct": 1,
+          "shuffleOptions": false,
+          "review": "owner-key-supplied"
+        }
+      ]
+    },
+    {
+      "subject": "Family Law",
+      "title": "📘 VLS Law Academy – Bootcamp Assessment",
+      "source": "https://forms.gle/2aNwTv6AXWpV291F8",
+      "questions": [
+        {
+          "id": "family-01",
+          "prompt": "1.When a father in a family died without executing a WILL (intestate), there is no consensus among his legal heirs over the partition of  immoveable property belonging to the deceased father, only option before the legal heirs is to execute a partition deed and get it registered as per the Registration Act, 1908?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-02",
+          "prompt": "2.Once the First Information Report (FIR) is generated by the Investigating Officer (Police) based on the complaint received by him, can the same Police Officer close the FIR, if he later comes to know that it was the complaint based on factual information?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-03",
+          "prompt": "3.The term “Pass over” which is often mentioned before the lower civil and criminal courts are unfound in the criminal rules of practise and civil rules of practise?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-04",
+          "prompt": "4.Is there any difference between “Legal Heir Certificate” and “Succession Certificate” ?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-05",
+          "prompt": "5.“Quashing of FIR” can be done by both jurisdictional Judicial Magistrate Court as well as Jurisdictional Sessions Court?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-06",
+          "prompt": "6.“Testamentary Jurisdiction” is related to probation of WILL?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-07",
+          "prompt": "7.In accordance with Family Court Act 1984 and Madras High Court Family court Rules1996, there is no necessity for legal representation (to engage advocate) by the parties to the matrimonial suit/ case?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-08",
+          "prompt": "8.Madras High Court is governed by 2 rules of practise such as (i) Writ Rules of Practise and (ii) Appellate  Side Rules of Practise only?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-09",
+          "prompt": "9.Is there any difference exist between “Gift Deed” and “Settlement Deed” ?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-10",
+          "prompt": "10.Currently, disputes related to Company Affairs is governed by company act 2013, in which High Courts in India has great jurisdictional powers/authority?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-11",
+          "prompt": "11.A Grandfather in a family has purchased immoveable property out of his own income. Subsequently, he dies leaving behind two sons and his wife. His two sons out of their wedlock, had one son each. Whether two grandsons can claim rights over the immoveable property purchased by their grandfather claiming by way of ancestral property?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-12",
+          "prompt": "12.Transfer of Property Act 1882 is a general law related to transfer of moveable and immoveable properties, whereas Tamilnadu Apartment Acts 2023 is a special law governing the constructions and building related to Urban Apartments?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-13",
+          "prompt": "13.“Garnishee Order” is issued by competent criminal courts in India?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-14",
+          "prompt": "14.“Ex-parte Order” is related to defendant in civil procedure, in a similar way “Dismissal by Default Order” is related to plaintiff?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-15",
+          "prompt": "15.With regard to Criminal Rules of Practise and Procedure, Preliminary Registered Case (PRC) is no way connected with sessions case (SC)?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-16",
+          "prompt": "16.Motor Accident Claims Tribunal (MACT) deals with awarding punishment related to rash and negligent driving of vehicles?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-17",
+          "prompt": "17.Income Tax Appellate Tribunal (ITAT) deals with cases relating to assessment orders issued by the Income Tax Officer (ITO)?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-18",
+          "prompt": "18.Prayer / Relief related to “Restitution of Conjugal Rights” can be sought only by aggrieved female party to the matrimonial dispute in Family Courts?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-19",
+          "prompt": "19.Public Interest Litigations (PIL) in Madras High Court are treated as writ petitions as per Article 226 of Indian Constitution?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        },
+        {
+          "id": "family-20",
+          "prompt": "20.“Appeal petition”  and “Revision Petition”  with regard to Civil Procedure Code are one and the same?",
+          "choices": [
+            "Yes",
+            "No"
+          ],
+          "correct": null,
+          "shuffleOptions": false,
+          "review": "awaiting-owner-key"
+        }
+      ]
+    }
+  ]
+}
