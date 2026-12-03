@@ -72,6 +72,7 @@ import { startPixelEyeSheetSyncScheduler } from "./modules/pixelEyeWebsiteLeads/
 import { ensureAaravEyeCareSheetSyncColumns } from "./database/migrations/ensureAaravEyeCareSheetSyncColumns.js";
 import { ensurePhoenixFitnessWebsiteColumns } from "./database/migrations/ensurePhoenixFitnessWebsiteColumns.js";
 import { ensurePhoenixFitnessSheetSyncColumns } from "./database/migrations/ensurePhoenixFitnessSheetSyncColumns.js";
+import { ensurePhoenixFitnessChatNotifyColumns } from "./database/migrations/ensurePhoenixFitnessChatNotifyColumns.js";
 import { ensureNamokarOculoplastyDeliveryColumns } from "./database/migrations/ensureNamokarOculoplastyDeliveryColumns.js";
 import { ensureNamokarWebsiteLeadEmailColumn } from "./database/migrations/ensureNamokarWebsiteLeadEmailColumn.js";
 import { startRioSheetSyncScheduler } from "./modules/rio/rioSheetSync.service.js";
@@ -158,6 +159,7 @@ const connect_mysql = async () => {
     await ensureVlsConstitutionalBootcampColumns();
     await ensureVlsDopAiAssistedColumns();
     await ensurePhoenixFitnessWebsiteColumns();
+    await ensurePhoenixFitnessChatNotifyColumns();
     await db.sequelize.sync();
     await ensureBirthwaveLeadIntegrationColumns();
     await ensureBirthwavePrenatalYogaColumns();

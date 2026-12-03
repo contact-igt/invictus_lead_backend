@@ -1,6 +1,7 @@
 import { BRANCH_LANDING_SOURCE, FRANCHISE_LANDING_SOURCE, WEBSITE_DELIVERY_SOURCES } from "./phoenixFitnessSources.js";
 import cron from "node-cron";
 import { attemptPhoenixFitnessRunoSync, retryPendingPhoenixFitnessRunoSyncs } from "./phoenixFitnessRuno.service.js";
+import { retryPendingPhoenixFitnessChatNotifications } from "./phoenixFitnessChatNotify.service.js";
 import { Op } from "sequelize";
 import db from "../../database/index.js";
 
@@ -99,6 +100,6 @@ export const retryPendingPhoenixFitnessSheetSyncs = async () => {
   for (const row of rows) await attemptPhoenixFitnessSheetSync(row);
 };
 export const startPhoenixFitnessSheetSyncScheduler = () => {
-  cron.schedule("* * * * *", async () => { await retryPendingPhoenixFitnessSheetSyncs().catch((error) => console.error(`[Phoenix Fitness Sheet Sync] Retry worker failed: ${error.message}`)); await retryPendingPhoenixFitnessRunoSyncs().catch(() => console.error("[Phoenix Runo] Retry worker failed")); }, { noOverlap: true });
+  cron.schedule("* * * * *", async () => { await retryPendingPhoenixFitnessSheetSyncs().catch((error) => console.error(`[Phoenix Fitness Sheet Sync] Retry worker failed: ${error.message}`)); await retryPendingPhoenixFitnessRunoSyncs().catch(() => console.error("[Phoenix Runo] Retry worker failed")); await retryPendingPhoenixFitnessChatNotifications().catch((error) => console.error(`[Phoenix Chat] Retry worker failed: ${error.message}`)); }, { noOverlap: true });
   console.log("Phoenix Fitness Google Sheets retry scheduler started (every 1 minute).");
 };

@@ -24,6 +24,7 @@ const LEAD_ATTRIBUTES = [
   "website_data",
   "sheet_sync_status",
   "runo_sync_status",
+  "chat_notify_status",
 ];
 const CSV_HEADERS = [
   "S.No",
