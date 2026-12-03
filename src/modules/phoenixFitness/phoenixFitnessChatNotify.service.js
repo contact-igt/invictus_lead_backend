@@ -11,10 +11,6 @@ const BATCH_SIZE = 50;
 const LEASE_MS = 2 * 60 * 1000;
 const MAX_RETRY_DELAY_MS = 60 * 60 * 1000;
 const IST_TIMEZONE = "Asia/Kolkata";
-const UTM_LABELS = {
-  utm_source: "UTM Source", utm_medium: "UTM Medium", utm_campaign: "UTM Campaign",
-  utm_term: "UTM Term", utm_content: "UTM Content", utm_id: "UTM ID",
-};
 
 // Read at call time: ESM modules load before dotenv runs in app.js.
 export const isPhoenixChatEnabled = (env = process.env) =>
@@ -42,30 +38,57 @@ const formatIst = (value) => {
   }).format(date)} IST`;
 };
 
+// "+918939698905" -> "+91 89396 98905"; anything else is shown as received.
+export const formatIndianMobile = (value) => {
+  const digits = String(value || "").replace(/\D/g, "");
+  const local = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits.length === 10 ? digits : "";
+  return local ? `+91 ${local.slice(0, 5)} ${local.slice(5)}` : String(value || "");
+};
+
+// Turns raw UTM values into something staff understand.
+export const describeLeadSource = (data = {}, fallbackSource = "") => {
+  const raw = String(data.utm_source || fallbackSource || "").trim();
+  const source = raw.toLowerCase();
+  let label;
+  if (/^(facebook|fb|instagram|ig|meta)\b/.test(source) || source.includes("facebook") || source.includes("instagram")) label = "Facebook / Instagram Ads";
+  else if (source.includes("google")) label = "Google Ads";
+  else if (!source || source === "website" || source.includes("vercel") || source.includes("phoenix")) label = "Website / Direct link";
+  else label = raw;
+  const campaign = String(data.utm_campaign || "").trim();
+  return campaign ? `${label} · ${campaign}` : label;
+};
+
+const field = (label, value, icon) => ({
+  decoratedText: { topLabel: label, text: escapeHtml(value), wrapText: true, startIcon: { knownIcon: icon } },
+});
+
 export const buildPhoenixChatPayload = (lead) => {
   const data = lead.website_data || {};
   const branch = lead.branch || data.branch || "Unknown branch";
-  const formType = lead.form_type || "Free Trial";
-  const fields = [
-    ["Name", lead.name],
-    ["Mobile", lead.mobile_number],
-    ["Branch", branch],
-    ...Object.entries(UTM_LABELS).map(([key, label]) => [label, data[key] ?? (key === "utm_source" ? lead.utm_source : "")]),
-    ["Received", formatIst(lead.created_at)],
-  ].filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== "");
+  const title = `Phoenix Fitness – ${branch}`;
+  const mobile = formatIndianMobile(lead.mobile_number);
 
+  // Card only: no plain-text line above the card.
   return {
-    // Plain text is what phone/desktop notification previews show.
-    text: `New Phoenix Fitness ${formType} lead – ${branch}: ${lead.name} (${lead.mobile_number})`,
     cardsV2: [{
       cardId: `phoenix-lead-${lead.website_request_id || lead.id}`,
       card: {
-        header: { title: escapeHtml(`New ${formType} Lead – ${branch}`), subtitle: "Phoenix Fitness · Branch Landing Page" },
-        sections: [{
-          widgets: fields.map(([label, value]) => ({
-            decoratedText: { topLabel: label, text: escapeHtml(value), wrapText: true },
-          })),
-        }],
+        sections: [
+          {
+            widgets: [
+              { textParagraph: { text: '<font color="#E8710A"><b>● NEW LEAD</b></font>' } },
+              { textParagraph: { text: `<b>${escapeHtml(title)}</b>` } },
+            ],
+          },
+          { widgets: [field("Name", lead.name, "PERSON"), field("Phone", mobile, "PHONE")] },
+          {
+            widgets: [
+              field("Branch", branch, "MAP_PIN"),
+              field("Came from", describeLeadSource(data, lead.utm_source), "BOOKMARK"),
+              field("Received", formatIst(lead.created_at), "CLOCK"),
+            ],
+          },
+        ],
       },
     }],
   };
