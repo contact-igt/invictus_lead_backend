@@ -4,6 +4,8 @@ import db from "../database/index.js";
 import {
   attemptPhoenixFitnessChatNotification,
   buildPhoenixChatPayload,
+  describeLeadSource,
+  formatIndianMobile,
   getPhoenixChatWebhookUrl,
   sendPhoenixChatNotification,
 } from "../modules/phoenixFitness/phoenixFitnessChatNotify.service.js";
@@ -27,23 +29,37 @@ assert.equal(getPhoenixChatWebhookUrl(env), env.PHOENIX_CHAT_WEBHOOK_URL);
 assert.equal(getPhoenixChatWebhookUrl({ PHOENIX_CHAT_WEBHOOK_URL: "http://insecure.test" }), "");
 assert.equal(getPhoenixChatWebhookUrl({}), "");
 
-// Payload: notification text, escaped card values, empty UTM fields dropped.
+// Payload layout: NEW LEAD tag, "Phoenix Fitness – <branch>", Name/Phone, Branch/Came from/Received.
 const payload = buildPhoenixChatPayload(makeLead());
-assert.match(payload.text, /Budegere Cross/);
-assert.match(payload.text, /\+919876543210/);
-const widgets = payload.cardsV2[0].card.sections[0].widgets.map((w) => w.decoratedText);
-const byLabel = Object.fromEntries(widgets.map((w) => [w.topLabel, w.text]));
+assert.equal(payload.text, undefined);
+const card = payload.cardsV2[0].card;
+assert.equal(card.header, undefined);
+assert.equal(card.sections.length, 3);
+assert.match(card.sections[0].widgets[0].textParagraph.text, /NEW LEAD/);
+assert.equal(card.sections[0].widgets[1].textParagraph.text, "<b>Phoenix Fitness – Budegere Cross</b>");
+const labels = card.sections.slice(1).flatMap((s) => s.widgets.map((w) => w.decoratedText));
+assert.deepEqual(labels.map((w) => w.topLabel), ["Name", "Phone", "Branch", "Came from", "Received"]);
+const byLabel = Object.fromEntries(labels.map((w) => [w.topLabel, w.text]));
 assert.equal(byLabel.Name, "Ravi &lt;b&gt;Kumar&lt;/b&gt;");
-assert.equal(byLabel["UTM Campaign"], "winter");
-assert.equal(byLabel["UTM Medium"], undefined);
+assert.equal(byLabel.Phone, "+91 98765 43210");
+assert.equal(byLabel["Came from"], "Facebook / Instagram Ads · winter");
 assert.match(byLabel.Received, /IST$/);
+assert.equal(JSON.stringify(payload).includes("buttonList"), false);
+
+// Friendly source names.
+assert.equal(describeLeadSource({ utm_source: "vercel.com" }), "Website / Direct link");
+assert.equal(describeLeadSource({}), "Website / Direct link");
+assert.equal(describeLeadSource({ utm_source: "google", utm_campaign: "brand" }), "Google Ads · brand");
+assert.equal(describeLeadSource({ utm_source: "newsletter" }), "newsletter");
+assert.equal(formatIndianMobile("9876543210"), "+91 98765 43210");
+assert.equal(formatIndianMobile("12345"), "12345");
 
 // Send: every branch posts JSON to the same webhook; non-2xx is an error.
 for (const branch of ["Nallurhalli", "Kannamangala", "Budegere Cross"]) {
   let request;
   await sendPhoenixChatNotification(makeLead({ branch }), { env, fetchImpl: async (url, options) => { request = { url, options }; return { ok: true, status: 200 }; } });
   assert.equal(request.url, env.PHOENIX_CHAT_WEBHOOK_URL);
-  assert.match(JSON.parse(request.options.body).text, new RegExp(branch));
+  assert.match(JSON.parse(request.options.body).cardsV2[0].card.sections[0].widgets[1].textParagraph.text, new RegExp(branch));
 }
 await assert.rejects(sendPhoenixChatNotification(makeLead(), { env, fetchImpl: async () => ({ ok: false, status: 500 }) }), /status 500/);
 await assert.rejects(sendPhoenixChatNotification(makeLead(), { env: { PHOENIX_CHAT_ENABLED: "true" } }), /not configured/);
