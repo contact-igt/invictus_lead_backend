@@ -24,7 +24,7 @@ export const sendPhoenixFitnessSheetRecord = async (lead, { fetchImpl = fetch, t
   const branchLead = lead.source_provider === BRANCH_LANDING_SOURCE;
   const jsonPayload = websiteLead || branchLead;
   const url = branchLead
-    ? process.env.PHOENIX_BRANCH_SHEET_URL
+    ? (process.env.PHOENIX_BRANCH_SHEET_URL || "https://script.google.com/macros/s/AKfycby8i3XcyJ-yYC6IeGq3lm1qlayCYw4NM4QFpHX8zdXzVx30b_XWlyQSBTDgB270aePLcw/exec")
     : lead.source_provider === FRANCHISE_LANDING_SOURCE
     ? FRANCHISE_LANDING_SHEET_URL
     : websiteLead ? WEBSITE_SHEET_URL : WEBHOOK_URL;
