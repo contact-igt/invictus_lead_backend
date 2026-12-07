@@ -43,6 +43,7 @@ const registerWebsiteLead = (options = {}) => async (req, res, next) => {
 const branchLeadSchema = Joi.object({
   requestId: Joi.string().guid({ version: "uuidv4" }).required(),
   name: Joi.string().trim().min(2).max(150).required(),
+  email: Joi.string().trim().email().max(254).allow("").optional(),
   mobile_number: Joi.string().pattern(/^\+91\d{10}$/).required(),
   branch: Joi.string().valid("Nallurhalli", "Kannamangala", "Budegere Cross").required(),
   ...Object.fromEntries(
