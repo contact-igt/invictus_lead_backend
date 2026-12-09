@@ -19,7 +19,7 @@ export const register = async (data, clientId) => {
   const existing = await db.VlsAssessmentApplication.findOne({ where: { client_id: clientId, request_id: key } });
   if (existing) return { application: existing, created: false };
   try {
-    const application = await db.VlsAssessmentApplication.create({ client_id: clientId, request_id: key, full_name: clean(data.full_name), mobile: clean(data.mobile), email: clean(data.email), professional_status: clean(data.professional_status), learning_objective: clean(data.learning_objective) || null, joining_timeline: clean(data.joining_timeline) || null, contact_consent: data.contact_consent === true, marketing_consent: data.marketing_consent === true, page_key: clean(data.page_key) || "decoding-of-practice", sheet_sync_status: "queued" });
+    const application = await db.VlsAssessmentApplication.create({ client_id: clientId, request_id: key, full_name: clean(data.full_name), mobile: clean(data.mobile), email: clean(data.email), professional_status: clean(data.professional_status), learning_objective: clean(data.learning_objective) || null, joining_timeline: clean(data.joining_timeline) || null, wants_advisor_call: data.wants_advisor_call === true, preferred_call_time: data.wants_advisor_call === true ? clean(data.preferred_call_time) : null, contact_consent: data.contact_consent === true, marketing_consent: data.marketing_consent === true, page_key: clean(data.page_key) || "decoding-of-practice", sheet_sync_status: "queued" });
     syncSheet(application.id);
     return { application, created: true };
   } catch (error) {
