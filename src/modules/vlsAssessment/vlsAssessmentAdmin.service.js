@@ -4,9 +4,10 @@ import { formatAppDateTime, formatAppFileDate, getInclusiveDateRange, getTodayBo
 import { escapeCsvValue } from "../../utils/csv.js";
 
 const STATUSES = ["registered", "in_progress", "completed"];
+const CALL_TIME_LABELS = { "10-11": "10:00 AM - 11:00 AM", "11-12": "11:00 AM - 12:00 PM", "12-1": "12:00 PM - 1:00 PM", "1-2": "1:00 PM - 2:00 PM", "2-3": "2:00 PM - 3:00 PM", "3-4": "3:00 PM - 4:00 PM", "4-5": "4:00 PM - 5:00 PM", "5-6": "5:00 PM - 6:00 PM", "6-7": "6:00 PM - 7:00 PM" };
 const LIST_FIELDS = [
   "id", "request_id", "full_name", "mobile", "email", "professional_status", "learning_objective", "joining_timeline",
-  "contact_consent", "marketing_consent", "assessment_status", "current_question", "started_at", "completed_at",
+  "wants_advisor_call", "preferred_call_time", "contact_consent", "marketing_consent", "assessment_status", "current_question", "started_at", "completed_at",
   "sheet_sync_status", "createdAt",
 ];
 
@@ -95,12 +96,12 @@ export const exportApplications =async (query, clientId) => {
   const slots = Array.from({ length: 9 }, (_, index) => index + 1);
   const header = [
     "S.No", "Name", "Mobile", "Email", "Professional Status", "Learning Objective", "Joining Timeline",
-    "Marketing Consent", "Assessment Status", "Registered At", "Completed At",
+    "Advisor Call", "Preferred Call Time", "Marketing Consent", "Assessment Status", "Registered At", "Completed At",
     ...slots.flatMap(() => ["Question", "Answer"]),
   ];
   const lines = applications.map((application, index) => [
     index + 1, application.full_name, application.mobile, application.email, application.professional_status,
-    application.learning_objective, application.joining_timeline, application.marketing_consent ? "Yes" : "No",
+    application.learning_objective, application.joining_timeline, application.wants_advisor_call ? "Yes" : "No", CALL_TIME_LABELS[application.preferred_call_time] || "", application.marketing_consent ? "Yes" : "No",
     application.assessment_status, formatAppDateTime(application.createdAt), formatAppDateTime(application.completed_at),
     ...slots.flatMap((slot) => {
       const answer = application.answers.find((item) => item.question_slot === slot);

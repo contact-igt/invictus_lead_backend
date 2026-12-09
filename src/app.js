@@ -48,6 +48,7 @@ import { ensurePixelEyeLeadNotesColumn } from "./database/migrations/ensurePixel
 import { ensureVlsPaymentStatusColumns } from "./database/migrations/ensureVlsPaymentStatusColumns.js";
 import { ensureVlsConstitutionalBootcampColumns } from "./database/migrations/ensureVlsConstitutionalBootcampColumns.js";
 import { ensureVlsDopAiAssistedColumns } from "./database/migrations/ensureVlsDopAiAssistedColumns.js";
+import { ensureVlsAssessmentCallPreferenceColumns } from "./database/migrations/ensureVlsAssessmentCallPreferenceColumns.js";
 import { ensureInvictusEnquiryColumns } from "./database/migrations/ensureInvictusEnquiryColumns.js";
 
 import ShantiEyeTechRouter from './modules/shantiEyeTech/shantiEyeTech.routes.js';
@@ -158,6 +159,7 @@ const connect_mysql = async () => {
     await ensureNamokarWebsiteLeadEmailColumn();
     await ensureVlsConstitutionalBootcampColumns();
     await ensureVlsDopAiAssistedColumns();
+    await ensureVlsAssessmentCallPreferenceColumns();
     await ensurePhoenixFitnessWebsiteColumns();
     await ensurePhoenixFitnessChatNotifyColumns();
     await db.sequelize.sync();

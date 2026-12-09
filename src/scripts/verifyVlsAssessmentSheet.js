@@ -15,7 +15,7 @@ process.env.VLS_DOP_ASSESSMENT_SHEET_TOKEN = token;
 const rows = [];
 const sheet = {
   getLastRow: () => rows.length,
-  appendRow: (row) => rows.push([...row, ...Array(25 - row.length).fill("")]),
+  appendRow: (row) => rows.push([...row, ...Array(27 - row.length).fill("")]),
   getRange: (row, column, height = 1, width = 1) => ({
     getValues: () => rows.slice(row - 1, row - 1 + height).map((r) => r.slice(column - 1, column - 1 + width)),
     getValue: () => rows[row - 1][column - 1],
@@ -27,7 +27,7 @@ const sheet = {
   }),
 };
 const script = runInNewContext(
-  readFileSync(new URL("../../../decoding-of-practice-2/scripts/google-sheet-intake.gs", import.meta.url), "utf8") + "\n({ doPost, ALL_HEADERS })",
+  readFileSync(new URL("../../../../decoding-of-practice-2/scripts/google-sheet-intake.gs", import.meta.url), "utf8") + "\n({ doPost, ALL_HEADERS })",
   {
     ContentService: { MimeType: {}, createTextOutput: (value) => ({ setMimeType: () => value }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
@@ -95,7 +95,7 @@ db.sequelize.transaction = async (work) => work({});
 const service = await import("../modules/vlsAssessment/vlsAssessment.service.js");
 const sync = await import("../modules/vlsAssessment/vlsAssessmentSheetSync.service.js");
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
-const register = (name, mobile) => service.register({ request_id: randomUUID(), full_name: name, mobile, email: "a@example.com", professional_status: "Law graduate", contact_consent: true }, 1);
+const register = (name, mobile) => service.register({ request_id: randomUUID(), full_name: name, mobile, email: "a@example.com", professional_status: "Law graduate", wants_advisor_call: name === "First Person", preferred_call_time: name === "First Person" ? "2-3" : null, contact_consent: true }, 1);
 
 const first = (await register("First Person", "+919876543210")).application;
 const second = (await register("Second Person", "+919876543211")).application;
@@ -140,8 +140,10 @@ assert.equal(applications[0].sheet_sync_status, "synced");
 assert.equal(rows.length, 3, "retry adds no row");
 assert.equal(rows[1][2], "First Person");
 assert.match(rows[1][16], /^Question: .+\nSelected answer: /s);
-assert.ok(rows[1].slice(16).every(Boolean), "nine answers on the first applicant's row");
-assert.ok(rows[2].slice(16).every((cell) => cell === ""), "second applicant untouched");
+assert.ok(rows[1].slice(16, 25).every(Boolean), "nine answers on the first applicant's row");
+assert.deepEqual(rows[1].slice(25), ["Yes", "2:00 PM - 3:00 PM"], "callback preference on the same row");
+assert.ok(rows[2].slice(16, 25).every((cell) => cell === ""), "second applicant untouched");
+assert.deepEqual(rows[2].slice(25), ["No", ""], "no-call preference on the same row");
 
 // Repeating a request adds nothing: same registration, same submission, extra retries.
 const again = await service.register({ request_id: id, full_name: "First Person", mobile }, 1);

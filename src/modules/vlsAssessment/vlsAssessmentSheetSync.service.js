@@ -45,6 +45,8 @@ const registrationPayload = (application) => ({
     status: application.professional_status,
     objective: application.learning_objective || "",
     timeline: application.joining_timeline || "",
+    wantsAdvisorCall: application.wants_advisor_call === true,
+    preferredCallTime: application.preferred_call_time || "",
     consent: application.contact_consent === true,
     marketingConsent: application.marketing_consent === true,
     variant: "A",

@@ -10,6 +10,8 @@ export const VlsAssessmentApplicationTable = (Sequelize, sequelize) => sequelize
   professional_status: { type: Sequelize.STRING(100), allowNull: false },
   learning_objective: { type: Sequelize.STRING(160), allowNull: true },
   joining_timeline: { type: Sequelize.STRING(100), allowNull: true },
+  wants_advisor_call: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false },
+  preferred_call_time: { type: Sequelize.STRING(8), allowNull: true },
   contact_consent: { type: Sequelize.BOOLEAN, allowNull: false },
   marketing_consent: { type: Sequelize.BOOLEAN, allowNull: false, defaultValue: false },
   page_key: { type: Sequelize.STRING(100), allowNull: false, defaultValue: "decoding-of-practice" },
