@@ -8,7 +8,7 @@ const CALL_TIME_LABELS = { "10-11": "10:00 AM - 11:00 AM", "11-12": "11:00 AM - 
 const LIST_FIELDS = [
   "id", "request_id", "full_name", "mobile", "email", "professional_status", "learning_objective", "joining_timeline",
   "wants_advisor_call", "preferred_call_time", "contact_consent", "marketing_consent", "assessment_status", "current_question", "started_at", "completed_at",
-  "sheet_sync_status", "createdAt",
+  "sheet_sync_status", "createdAt", "page_key",
 ];
 
 const positive = (value, fallback, max) => {
@@ -19,6 +19,7 @@ const positive = (value, fallback, max) => {
 // Every query is limited to the signed-in (or super-admin selected) client.
 const buildWhere = (query, clientId) => {
   const where = { client_id: clientId };
+  if (["decoding-of-practice", "criminal-judge"].includes(query.page_key)) where.page_key = query.page_key;
   const search = String(query.search || "").trim().slice(0, 100);
   if (search) {
     const like = { [Op.like]: `%${search.replace(/[\\%_]/g, "\\$&")}%` };
@@ -109,7 +110,7 @@ export const exportApplications =async (query, clientId) => {
     }),
   ]);
   return {
-    filename: `decoding-of-practice-2-${formatAppFileDate()}.csv`,
+    filename: `${query.page_key === "criminal-judge" ? "criminal-judge" : "decoding-of-practice-2"}-${formatAppFileDate()}.csv`,
     // The byte order mark lets Excel read non-English text correctly.
     body: "﻿" + [header, ...lines].map((line) => line.map(escapeCsvValue).join(",")).join("\r\n"),
   };

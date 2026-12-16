@@ -39,7 +39,7 @@ export const start = async (data, clientId) => {
   const { application } = await resume(data, clientId);
   if (application.assessment_status === "completed") return resume(data, clientId);
   if (!application.assigned_questions) {
-    const assigned_questions = assignQuestions();
+    const assigned_questions = assignQuestions(application.page_key);
     if (assigned_questions.length !== 9) throw err(503, "Question bank is unavailable");
     await application.update({ assigned_questions, assessment_status: "in_progress", started_at: new Date(), revision: application.revision + 1 });
   }
