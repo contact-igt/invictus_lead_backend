@@ -13,9 +13,10 @@ const STALE_AFTER_MS = 3 * 60_000;
 const MAX_ATTEMPTS = 5;
 const RETRY_BATCH_SIZE = 20;
 
-const sheetConfig = (env) => {
-  const url = env.VLS_DOP_ASSESSMENT_SHEET_URL || "";
-  const token = env.VLS_DOP_ASSESSMENT_SHEET_TOKEN || "";
+const sheetConfig = (env, pageKey = "decoding-of-practice") => {
+  const criminal = pageKey === "criminal-judge";
+  const url = env[criminal ? "VLS_CRIMINAL_ASSESSMENT_SHEET_URL" : "VLS_DOP_ASSESSMENT_SHEET_URL"] || "";
+  const token = env[criminal ? "VLS_CRIMINAL_ASSESSMENT_SHEET_TOKEN" : "VLS_DOP_ASSESSMENT_SHEET_TOKEN"] || "";
   return url && token.length >= 32 ? { url, token } : null;
 };
 
@@ -54,9 +55,12 @@ const registrationPayload = (application) => ({
 });
 
 export const attemptAssessmentSheetSync = async (id, { env = process.env, fetchImpl = fetch } = {}) => {
-  const config = sheetConfig(env);
-  if (!config) return false;
   const model = db.VlsAssessmentApplication;
+
+  const application = await model.findOne({ where: { id } });
+  if (!application) return false;
+  const config = sheetConfig(env, application.page_key);
+  if (!config) return false;
 
   // Claim the row so the inline call and the retry worker do not both send it.
   const [claimed] = await model.update(
@@ -65,8 +69,6 @@ export const attemptAssessmentSheetSync = async (id, { env = process.env, fetchI
   );
   if (!claimed) return false;
 
-  const application = await model.findOne({ where: { id } });
-  if (!application) return false;
   const completed = application.assessment_status === "completed";
   // If the applicant submits while this send is in flight, the row is queued
   // again and this older result must not overwrite that.
@@ -103,7 +105,6 @@ export const attemptAssessmentSheetSync = async (id, { env = process.env, fetchI
 };
 
 export const retryAssessmentSheetSyncs = async (options = {}) => {
-  if (!sheetConfig(options.env || process.env)) return;
   const model = db.VlsAssessmentApplication;
   const now = Date.now();
 
@@ -123,6 +124,7 @@ export const retryAssessmentSheetSyncs = async (options = {}) => {
   });
 
   for (const row of rows) {
+    if (!sheetConfig(options.env || process.env, row.page_key)) continue;
     // Wait 1, 4, 9 then 16 minutes between failed attempts.
     const delayMs = row.sheet_sync_attempts ** 2 * 60_000;
     if (new Date(row.updatedAt).getTime() + delayMs > now) continue;
@@ -131,9 +133,7 @@ export const retryAssessmentSheetSyncs = async (options = {}) => {
 };
 
 export const startVlsAssessmentSheetSyncScheduler = () => {
-  if (!sheetConfig(process.env)) {
-    console.warn("[VLS Assessment Sheet] Not configured: set VLS_DOP_ASSESSMENT_SHEET_URL and VLS_DOP_ASSESSMENT_SHEET_TOKEN.");
-  }
+  if (!sheetConfig(process.env, "decoding-of-practice") && !sheetConfig(process.env, "criminal-judge")) console.warn("[VLS Assessment Sheet] Not configured: assessment sheets will remain queued until campaign-specific credentials are set.");
   cron.schedule(
     "* * * * *",
     () => retryAssessmentSheetSyncs().catch((error) => console.error(`[VLS Assessment Sheet] Retry worker failed: ${error.message}`)),

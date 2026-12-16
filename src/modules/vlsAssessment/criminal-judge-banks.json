@@ -1,0 +1,28 @@
+﻿{
+  "banks": [
+    {
+      "subject": "BNSS foundations",
+      "questions": [
+        { "id": "cj-bnss-1", "prompt": "Under the BNSS, which statement best distinguishes a cognizable offence?", "choices": ["Police may arrest without a warrant and investigate without prior Magistrate permission, subject to law", "Police can investigate only after a civil court decree", "It is always a bailable offence", "Only a Sessions Court may receive information about it"] },
+        { "id": "cj-bnss-2", "prompt": "What is the primary purpose of a First Information Report (FIR) in a cognizable case?", "choices": ["To record information about the alleged offence and set the criminal investigation process in motion", "To determine guilt conclusively", "To replace the final police report", "To record the judgment after trial"] },
+        { "id": "cj-bnss-3", "prompt": "Which statement about an arrested person's rights is most accurate?", "choices": ["The person must be informed of the grounds of arrest and relevant rights under law", "The person loses the right to legal assistance", "The person may be detained indefinitely without judicial process", "The arresting officer alone decides guilt"] }
+      ]
+    },
+    {
+      "subject": "Criminal trial and court practice",
+      "questions": [
+        { "id": "cj-trial-1", "prompt": "At a criminal trial, what is the general function of examination-in-chief?", "choices": ["To elicit the witness's evidence from the party who called the witness", "To deliver the court's final judgment", "To cross-examine the opposing party", "To frame the charge"] },
+        { "id": "cj-trial-2", "prompt": "Which is a central purpose of cross-examination?", "choices": ["To test the accuracy, credibility and reliability of a witness's testimony", "To replace the witness's sworn evidence with pleadings", "To decide the sentence before evidence", "To submit the police case diary as a judgment"] },
+        { "id": "cj-trial-3", "prompt": "Under the Criminal Rules of Practice, why are court registers and records maintained?", "choices": ["To support orderly case management, traceability and preservation of judicial records", "To replace all evidence recorded in court", "To allow parties to alter judicial orders", "To decide whether an offence is cognizable"] }
+      ]
+    },
+    {
+      "subject": "BNS and selected criminal statutes",
+      "questions": [
+        { "id": "cj-laws-1", "prompt": "The Bharatiya Nyaya Sanhita, 2023 primarily deals with which subject?", "choices": ["Substantive criminal offences and punishments", "Civil court fees", "The procedure for registering property deeds", "Rules for appointing public prosecutors only"] },
+        { "id": "cj-laws-2", "prompt": "The POCSO Act is principally concerned with which area?", "choices": ["Protection of children from sexual offences", "Prevention of money laundering", "Investigation of offences by the NIA only", "Negotiable instrument recovery"] },
+        { "id": "cj-laws-3", "prompt": "A prosecution for dishonour of cheque is commonly brought under which statute?", "choices": ["Negotiable Instruments Act, 1881", "Bharatiya Nagarik Suraksha Sanhita, 2023", "National Security Act, 1980", "Protection of Children from Sexual Offences Act, 2012"] }
+      ]
+    }
+  ]
+}
