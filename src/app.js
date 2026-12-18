@@ -126,7 +126,10 @@ app.use(apiAuditLogger);
 // Rate limiting
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
+  // This is the shared, pre-authentication API limiter. A low per-IP ceiling
+  // penalizes every admin behind the same office/NAT address and is exhausted
+  // quickly by normal SPA navigation and background refreshes.
+  max: 1000,
   standardHeaders: true,
   legacyHeaders: false,
 });

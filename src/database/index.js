@@ -149,8 +149,6 @@ const addClientId = (model) => {
   db.Client.hasMany(model, { foreignKey: "client_id" });
 };
 
-
-
 addClientId(db.Management);
 addClientId(db.VlsLawPractice);
 addClientId(db.VlsLawAcademy);

@@ -3,6 +3,7 @@ import {
   createDoctor,
   updateDoctor,
   listLeads,
+  listLeadUtmSources,
   listLeadsForExport,
   getLeadById,
   createLead,
@@ -87,6 +88,15 @@ export const getLeadsHandler = async (req, res, next) => {
   try {
     const result = await listLeads(req.tenant, req.query, req.user);
     return res.status(200).json({ success: true, ...result });
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const getLeadUtmSourcesHandler = async (req, res, next) => {
+  try {
+    const data = await listLeadUtmSources(req.tenant, req.query, req.user);
+    return res.status(200).json({ success: true, data });
   } catch (error) {
     return next(error);
   }

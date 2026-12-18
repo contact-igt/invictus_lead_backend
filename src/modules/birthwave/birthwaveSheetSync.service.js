@@ -1,4 +1,4 @@
-﻿import cron from "node-cron";
+import cron from "node-cron";
 import { Op } from "sequelize";
 import db from "../../database/index.js";
 
@@ -87,9 +87,9 @@ export const resolveSheetWebhookUrl = (sourceKey, env = process.env) => {
   if (sourceKey === "birthwave_vaginismus") return VAGINISMUS_SHEET_URL;
   if (sourceKey === "birthwave_workshop") return WORKSHOP_SHEET_URL;
   if (sourceKey === "birthwave_prenatal_yoga") {
-    // Prenatal Yoga is routed through the common Birthwave spreadsheet webhook.
+    // Prenatal Yoga prefers its dedicated webhook and falls back to the common Birthwave webhook.
     // The Apps Script selects the Prenatal Yoga tab using source_key.
-    return env.BIRTHWAVE_SHEET_WEBHOOK_URL || DEFAULT_SHEET_URL;
+    return env.BIRTHWAVE_SHEET_URL_BIRTHWAVE_PRENATAL_YOGA || env.BIRTHWAVE_SHEET_WEBHOOK_URL || DEFAULT_SHEET_URL;
   }
   const dedicatedUrl = LANDING_PAGE_SHEET_URLS.get(sourceKey);
   if (dedicatedUrl) return dedicatedUrl;
@@ -129,6 +129,21 @@ export const buildSheetPayload = (record, env = process.env) => {
       pregnancyWeeks,
       question: message,
       contactConsent: record.consent === false ? false : true,
+      source: value(record.source),
+      campaign: value(record.campaign),
+      creative: value(record.creative),
+      channel: value(record.channel),
+      landing_page: value(record.landing_page),
+      referrer: value(record.referrer),
+      utm_source: value(record.utm_source),
+      utm_medium: value(record.utm_medium),
+      utm_campaign: value(record.utm_campaign),
+      utm_content: value(record.utm_content),
+      utm_term: value(record.utm_term),
+      gclid: value(record.gclid),
+      fbclid: value(record.fbclid),
+      consent_version: "2026-11-19",
+      enquiry_type: "prenatal_yoga_enquiry",
       "Timestamp": istTime,
       "Name": leadName,
       "Phone": leadPhone,
@@ -141,6 +156,8 @@ export const buildSheetPayload = (record, env = process.env) => {
       "Source": sourceLabel,
       source: sourceLabel,
       service: "Prenatal Yoga",
+      serviceCode: "prenatal-yoga",
+      page: value(record.landing_page),
       name: leadName,
       phone: leadPhone,
       pregnancy_weeks: pregnancyWeeks,
