@@ -52,10 +52,14 @@ export const validateBirthwaveTeamMemberId = validate("params", teamMemberIdSche
 
 // ── Dashboard ──
 const dashboardQuery = Joi.object({
-  range: Joi.string().valid("today", "last_7_days", "last_30_days", "custom", "7d", "30d").optional(),
+  range: Joi.string().valid("all", "today", "yesterday", "last_7_days", "last_30_days", "custom", "7d", "30d", "90d").optional(),
   start_date: Joi.date().iso().optional(),
   end_date: Joi.date().iso().optional(),
   source: Joi.string().valid(...BIRTHWAVE_LEAD_SOURCES).allow("").optional(),
+  source_kind: Joi.string().valid("website").optional(),
+  source_provider: Joi.string().valid(...BIRTHWAVE_WEBSITE_SOURCE_KEYS).optional(),
+  utm_source: Joi.string().trim().max(255).allow("").optional(),
+  utm_source_group: Joi.string().valid("instagram", "facebook", "youtube", "google", "tiktok", "snapchat", "x", "linkedin", "pinterest", "reddit", "whatsapp", "bing", "yandex", "direct").optional(),
   _client_key: CLIENT_KEY,
   client_key: CLIENT_KEY,
 }).unknown(true);
@@ -77,12 +81,16 @@ const leadListQuery = Joi.object({
   search: Joi.string().trim().max(255).allow("").optional(),
   status: leadStatusInput.allow("").optional(),
   source: Joi.string().valid(...BIRTHWAVE_LEAD_SOURCES).allow("").optional(),
+  source_kind: Joi.string().valid("website").optional(),
+  source_provider: Joi.string().valid(...BIRTHWAVE_WEBSITE_SOURCE_KEYS).optional(),
   service_id: Joi.number().integer().positive().optional(),
   assigned_doctor_id: Joi.number().integer().positive().optional(),
   start_date: Joi.date().iso().optional(),
   end_date: Joi.date().iso().optional(),
   custom_field_key: Joi.string().trim().max(80).optional(),
   custom_field_value: Joi.string().trim().max(255).allow("").optional(),
+  utm_source: Joi.string().trim().max(255).allow("").optional(),
+  utm_source_group: Joi.string().valid("instagram", "facebook", "youtube", "google", "tiktok", "snapchat", "x", "linkedin", "pinterest", "reddit", "whatsapp", "bing", "yandex", "direct").optional(),
   _client_key: CLIENT_KEY,
   client_key: CLIENT_KEY,
 }).unknown(true);

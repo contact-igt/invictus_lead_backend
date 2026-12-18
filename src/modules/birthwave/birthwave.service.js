@@ -15,6 +15,7 @@ import { resolveOrCreateBirthwaveContact, serializeBirthwaveContact } from "./bi
 import { leadVisibilityWhere, assertCanViewLead, assertCanEditLead, isTenantAdmin } from "./birthwavePermissions.service.js";
 import { applyAppointmentStatusContinuationInTransaction, createAppointmentContinuationInTransaction } from "./birthwaveAppointmentContinuation.service.js";
 import { getOperationalDashboard } from "./birthwaveDashboard.service.js";
+import { attributionSourceLabel, attributionSourceWhere, getLandingPageSourceKey, isBirthwaveLandingPageSource, landingPageSourceWhere, normalizeAttributionSource, websiteSourceOnlyWhere } from "./birthwaveAttribution.js";
 import { resolveServiceForIntake } from "./birthwaveService.service.js";
 
 const httpError = (status, message) => {
@@ -179,8 +180,20 @@ const buildLeadWhere = (tenant, query = {}) => {
   const where = clientScope(tenant);
 
   if (query.status) where.status = normalizeStoredLeadStatus(query.status);
-  if (query.source) where.source = query.source;
-  if (query.source_provider) where.source_provider = query.source_provider;
+  if (query.source_kind === "website") {
+    where.source = "website";
+    where[Op.and] = [...(where[Op.and] || []), websiteSourceOnlyWhere()];
+  } else if (query.source) {
+    const normalizedSource = normalizeAttributionSource(query.source);
+    const sourceGroupWhere = normalizedSource ? attributionSourceWhere(normalizedSource) : null;
+    if (sourceGroupWhere) where[Op.and] = [...(where[Op.and] || []), sourceGroupWhere];
+    else where.source = query.source;
+  }
+  if (query.source_provider) where[Op.and] = [...(where[Op.and] || []), landingPageSourceWhere(query.source_provider)];
+  if (query.utm_source_group) {
+    const sourceGroupWhere = attributionSourceWhere(query.utm_source_group);
+    if (sourceGroupWhere) where[Op.and] = [...(where[Op.and] || []), sourceGroupWhere];
+  }
   // BW-SVC-001: canonical service filtering is by id, never by display text, so
   // a renamed service keeps filtering correctly.
   if (query.service_id) where.service_id = Number(query.service_id);
@@ -219,6 +232,17 @@ const buildLeadWhere = (tenant, query = {}) => {
     ];
   }
 
+  if (query.utm_source) {
+    const normalizedSource = normalizeAttributionSource(query.utm_source);
+    const sourceGroupWhere = normalizedSource ? attributionSourceWhere(normalizedSource) : null;
+    where[Op.and] = [
+      ...(where[Op.and] || []),
+      sourceGroupWhere || literal(
+        `LOWER(JSON_UNQUOTE(JSON_EXTRACT(integration_metadata, '$.utm_source'))) = ${db.sequelize.escape(String(query.utm_source).trim().toLowerCase())}`,
+      ),
+    ];
+  }
+
   // Clinic registrations only: integration_metadata.clinic_registration.heard_about_us
   // is a JSON array (checkboxes), so this is containment, not equality.
   if (query.heard_from) {
@@ -233,6 +257,27 @@ const buildLeadWhere = (tenant, query = {}) => {
   }
 
   return where;
+};
+
+export const listLeadUtmSources = async (tenant, query = {}, actor = null) => {
+  const visibility = await leadVisibilityWhere(tenant.id, actor);
+  const where = {
+    ...clientScope(tenant),
+    ...(query.source ? { source: query.source } : {}),
+    ...(query.source_provider ? { source_provider: query.source_provider } : {}),
+    ...visibility,
+  };
+  const expression = literal("JSON_UNQUOTE(JSON_EXTRACT(integration_metadata, '$.utm_source'))");
+  const rows = await db.BirthwaveLead.findAll({
+    where,
+    attributes: [[expression, "utm_source"]],
+    group: [expression],
+    order: [[expression, "ASC"]],
+    raw: true,
+  });
+  return rows
+    .map((row) => row.utm_source)
+    .filter((value) => typeof value === "string" && value.trim() && value.trim().toLowerCase() !== "null");
 };
 
 export const listLeads = async (tenant, query = {}, actor = null) => {
@@ -690,10 +735,48 @@ export const getDashboard = async (tenant, query = {}, actor = null) => {
   const clientId = clientScope(tenant).client_id;
   const { start, end } = getInclusiveDateRange(query.start_date, query.end_date);
   const source = query.source || null;
+  const utmSourceValue = String(query.utm_source || "").trim();
+  const normalizedSource = normalizeAttributionSource(source);
+  const sourceGroupWhere = normalizedSource ? attributionSourceWhere(normalizedSource) : null;
+  const sourceWhere = query.source_kind === "website"
+    ? { source: "website", [Op.and]: [websiteSourceOnlyWhere()] }
+    : sourceGroupWhere
+      ? sourceGroupWhere
+      : source ? { source } : {};
+  if (query.source_provider) sourceWhere[Op.and] = [...(sourceWhere[Op.and] || []), landingPageSourceWhere(query.source_provider)];
+  if (utmSourceValue) {
+    const normalizedUtmSource = normalizeAttributionSource(utmSourceValue);
+    const groupedUtmWhere = normalizedUtmSource ? attributionSourceWhere(normalizedUtmSource) : null;
+    sourceWhere[Op.and] = [...(sourceWhere[Op.and] || []), groupedUtmWhere || literal(
+      `LOWER(JSON_UNQUOTE(JSON_EXTRACT(integration_metadata, '$.utm_source'))) = ${db.sequelize.escape(utmSourceValue.toLowerCase())}`,
+    )];
+  }
+  if (query.utm_source_group) {
+    const sourceGroupWhere = attributionSourceWhere(query.utm_source_group);
+    if (sourceGroupWhere) sourceWhere[Op.and] = [...(sourceWhere[Op.and] || []), sourceGroupWhere];
+  }
+  const nonClinicLeadCondition = {
+    [Op.or]: [
+      { source: { [Op.ne]: "clinic_registration" } },
+      { source: null },
+    ],
+  };
+  const dashboardSourceWhere = {
+    ...sourceWhere,
+    [Op.and]: [...(sourceWhere[Op.and] || []), nonClinicLeadCondition],
+  };
+  // Keep source choices stable when the dashboard date range changes. The
+  // metrics still use `leadRangeWhere`; this query only supplies filter choices.
+  const availabilityWhere = { client_id: clientId, ...nonClinicLeadCondition };
+  const sourceOptionsWhere = {
+    client_id: clientId,
+    ...nonClinicLeadCondition,
+    ...(start || end ? { created_at: { ...(start ? { [Op.gte]: start } : {}), ...(end ? { [Op.lte]: end } : {}) } } : {}),
+  };
 
   const leadRangeWhere = {
     client_id: clientId,
-    ...(source ? { source } : {}),
+    ...dashboardSourceWhere,
     ...(start || end
       ? {
           created_at: {
@@ -715,6 +798,13 @@ export const getDashboard = async (tenant, query = {}, actor = null) => {
         }
       : {}),
   };
+  const nonClinicAppointmentInclude = [{
+    model: db.BirthwaveLead,
+    as: "lead",
+    required: true,
+    attributes: [],
+    where: { source: { [Op.ne]: "clinic_registration" } },
+  }];
 
   const { start: todayStart, end: todayEnd } = getTodayBounds();
 
@@ -727,6 +817,9 @@ export const getDashboard = async (tenant, query = {}, actor = null) => {
     convertedLeads,
     leadsOverTimeRows,
     leadSourceRows,
+    availableLeadSourceRows,
+    utmSourceRows,
+    sourceOptionLeadRows,
     doctorApptRows,
     pipelineRows,
     recentLeadRows,
@@ -737,16 +830,18 @@ export const getDashboard = async (tenant, query = {}, actor = null) => {
     db.BirthwaveLead.count({
       where: {
         client_id: clientId,
-        ...(source ? { source } : {}),
+        ...dashboardSourceWhere,
         created_at: { [Op.gte]: todayStart, [Op.lte]: todayEnd },
       },
     }),
-    db.BirthwaveAppointment.count({ where: apptRangeWhere }),
+    db.BirthwaveAppointment.count({ where: apptRangeWhere, include: nonClinicAppointmentInclude }),
     db.BirthwaveAppointment.count({
       where: { ...apptRangeWhere, status: { [Op.in]: ["confirmed", "completed"] } },
+      include: nonClinicAppointmentInclude,
     }),
     db.BirthwaveAppointment.count({
       where: { ...apptRangeWhere, status: "no_show" },
+      include: nonClinicAppointmentInclude,
     }),
     db.BirthwaveLead.count({ where: { ...leadRangeWhere, status: "CONVERTED" } }), // BW-FIX-002: status is canonical-stage form
     db.BirthwaveLead.findAll({
@@ -765,9 +860,27 @@ export const getDashboard = async (tenant, query = {}, actor = null) => {
       group: ["source"],
       raw: true,
     }),
+    db.BirthwaveLead.findAll({
+      where: availabilityWhere,
+      attributes: ["source", [fn("COUNT", col("id")), "count"]],
+      group: ["source"],
+      raw: true,
+    }),
+    db.BirthwaveLead.findAll({
+      where: availabilityWhere,
+      attributes: [[literal("JSON_UNQUOTE(JSON_EXTRACT(integration_metadata, '$.utm_source'))"), "utm_source"]],
+      group: [literal("JSON_UNQUOTE(JSON_EXTRACT(integration_metadata, '$.utm_source'))")],
+      raw: true,
+    }),
+    db.BirthwaveLead.findAll({
+      where: sourceOptionsWhere,
+      attributes: ["source", "source_provider", "integration_metadata"],
+      raw: true,
+    }),
     db.BirthwaveAppointment.findAll({
       where: { ...apptRangeWhere, doctor_id: { [Op.ne]: null } },
-      attributes: ["doctor_id", [fn("COUNT", col("id")), "count"]],
+      include: nonClinicAppointmentInclude,
+      attributes: ["doctor_id", [fn("COUNT", col("BirthwaveAppointment.id")), "count"]],
       group: ["doctor_id"],
       order: [[literal("count"), "DESC"]],
       raw: true,
@@ -797,7 +910,7 @@ export const getDashboard = async (tenant, query = {}, actor = null) => {
         task_type: "FOLLOW_UP",
         status: { [Op.in]: ["PENDING", "IN_PROGRESS"] },
       },
-      include: [{ model: db.BirthwaveLead, as: "lead", required: true, include: leadInclude() }],
+      include: [{ model: db.BirthwaveLead, as: "lead", required: true, where: nonClinicLeadCondition, include: leadInclude() }],
       order: [["due_at", "ASC"]],
       limit: 10,
     }),
@@ -806,7 +919,10 @@ export const getDashboard = async (tenant, query = {}, actor = null) => {
         client_id: clientId,
         scheduled_at: { [Op.gte]: todayStart, [Op.lte]: todayEnd },
       },
-      include: appointmentInclude(),
+      include: [
+        { model: db.BirthwaveLead, as: "lead", required: true, where: { source: { [Op.ne]: "clinic_registration" } } },
+        { model: db.BirthwaveDoctor, as: "doctor", required: false },
+      ],
       order: [["scheduled_at", "ASC"]],
     }),
   ]);
@@ -832,7 +948,52 @@ export const getDashboard = async (tenant, query = {}, actor = null) => {
     sourceMerged.set(r.source, (sourceMerged.get(r.source) || 0) + Number(r.count));
   }
   const sourceTotal = [...sourceMerged.values()].reduce((a, b) => a + b, 0);
-
+  const availableSources = new Set(availableLeadSourceRows
+    .map((row) => String(row.source || "").trim())
+    .filter((value) => value && value.toLowerCase() !== "null"));
+  for (const row of utmSourceRows) {
+    const rawUtmSource = String(row.utm_source || "").trim();
+    const utmSource = rawUtmSource.toLowerCase();
+    if (!utmSource || utmSource === "null") continue;
+    const normalizedUtmSource = normalizeAttributionSource(utmSource);
+    if (normalizedUtmSource === "instagram") availableSources.add("instagram");
+    else if (normalizedUtmSource === "facebook") availableSources.add("meta_ads");
+    else availableSources.add(`utm:${rawUtmSource}`);
+  }
+  const sourceFilterOptions = new Map();
+  const addSourceFilterOption = (value, label, group, rowOptions) => {
+    if (rowOptions.has(value)) return;
+    rowOptions.add(value);
+    const current = sourceFilterOptions.get(value);
+    sourceFilterOptions.set(value, { value, label, group, count: (current?.count || 0) + 1 });
+  };
+  for (const row of sourceOptionLeadRows) {
+    const rowOptions = new Set();
+    const metadata = row.integration_metadata && typeof row.integration_metadata === "string"
+      ? (() => { try { return JSON.parse(row.integration_metadata); } catch { return {}; } })()
+      : row.integration_metadata || {};
+    const provider = getLandingPageSourceKey(row.source_provider, metadata);
+    if (provider === "birthwave_website") addSourceFilterOption("source:website", "Website", "lead_source", rowOptions);
+    else if (isBirthwaveLandingPageSource(provider)) addSourceFilterOption(`landing:${provider}`, provider, "landing_page", rowOptions);
+    const sourceValue = String(row.source || "").trim();
+    if (sourceValue && sourceValue.toLowerCase() !== "null") {
+      const normalizedSource = normalizeAttributionSource(sourceValue);
+      if (sourceValue.toLowerCase() === "website" && isBirthwaveLandingPageSource(provider)) {
+        // Landing-page leads have their own filter group below.
+      } else if (["instagram", "facebook", "youtube", "google", "tiktok", "snapchat", "x", "linkedin", "pinterest", "reddit", "whatsapp", "bing", "yandex", "direct"].includes(normalizedSource)) {
+        addSourceFilterOption(`platform:${normalizedSource}`, attributionSourceLabel(normalizedSource), "lead_source", rowOptions);
+      } else {
+        addSourceFilterOption(`source:${sourceValue.toLowerCase()}`, sourceValue, "lead_source", rowOptions);
+      }
+    }
+    const rawUtmSource = String(metadata.utm_source || "").trim();
+    const normalizedUtmSource = normalizeAttributionSource(rawUtmSource);
+    if (normalizedUtmSource) {
+      const knownGroup = ["instagram", "facebook", "youtube", "google", "tiktok", "snapchat", "x", "linkedin", "pinterest", "reddit", "whatsapp", "bing", "yandex", "direct"].includes(normalizedUtmSource);
+      const value = knownGroup ? `platform:${normalizedUtmSource}` : `utm:${normalizedUtmSource}`;
+      addSourceFilterOption(value, knownGroup ? attributionSourceLabel(normalizedUtmSource) : rawUtmSource, "utm_source", rowOptions);
+    }
+  }
   const recentMerged = recentLeadRows
     .map((r) => ({ ...serializeLead(r), kind: "crm" }))
     .slice(0, 8);
@@ -869,6 +1030,8 @@ export const getDashboard = async (tenant, query = {}, actor = null) => {
         percentage: percentage(count, sourceTotal),
       }))
       .sort((a, b) => b.count - a.count),
+    available_sources: [...availableSources].sort(),
+    source_filter_options: [...sourceFilterOptions.values()].sort((a, b) => a.group.localeCompare(b.group) || a.label.localeCompare(b.label)),
     doctor_wise_appointments: doctorApptRows.map((r) => ({
       doctorId: r.doctor_id,
       name: doctorsById.get(r.doctor_id)?.name ?? "Unknown",
