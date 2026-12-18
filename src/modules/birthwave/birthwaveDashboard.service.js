@@ -2,7 +2,7 @@ import { Op, literal } from "sequelize";
 import db from "../../database/index.js";
 import { getInclusiveDateRange, getTodayBounds, buildAppDateTime, getAppDateKey } from "../../utils/dateTime.js";
 import { getOperationalScope, isTenantAdmin } from "./birthwavePermissions.service.js";
-import { attributionSourceWhere, getLandingPageSourceKey, isBirthwaveLandingPageSource, landingPageSourceWhere, normalizeAttributionSource, websiteSourceOnlyWhere } from "./birthwaveAttribution.js";
+import { attributionSourceWhere, getLandingPageSourceKey, isBirthwaveLandingPageSource, landingPageSourceWhere, normalizeAttributionSource, utmSourceGroupWhere, websiteSourceOnlyWhere } from "./birthwaveAttribution.js";
 
 const TIMEZONE = "Asia/Kolkata";
 const ACTIVE_TASKS = ["PENDING", "IN_PROGRESS", "OVERDUE"];
@@ -43,14 +43,14 @@ export const getOperationalDashboard = async (tenant, query = {}, actor = null) 
       : query.source ? { source: query.source } : {};
   if (query.source_provider) sourceWhere[Op.and] = [...(sourceWhere[Op.and] || []), landingPageSourceWhere(query.source_provider)];
   if (query.utm_source_group) {
-    const sourceGroupWhere = attributionSourceWhere(query.utm_source_group);
+    const sourceGroupWhere = utmSourceGroupWhere(query.utm_source_group);
     if (sourceGroupWhere) sourceWhere[Op.and] = [...(sourceWhere[Op.and] || []), sourceGroupWhere];
   }
   if (query.utm_source) {
     const normalizedSource = normalizeAttributionSource(query.utm_source);
-    const sourceGroupWhere = normalizedSource ? attributionSourceWhere(normalizedSource) : null;
+    const sourceGroupWhere = normalizedSource ? utmSourceGroupWhere(normalizedSource) : null;
     sourceWhere[Op.and] = [...(sourceWhere[Op.and] || []), sourceGroupWhere || literal(
-      `LOWER(JSON_UNQUOTE(JSON_EXTRACT(integration_metadata, '$.utm_source'))) = ${db.sequelize.escape(String(query.utm_source).trim().toLowerCase())}`,
+      `BINARY JSON_UNQUOTE(JSON_EXTRACT(integration_metadata, '$.utm_source')) = BINARY ${db.sequelize.escape(String(query.utm_source).trim())}`,
     )];
   }
   const nonClinicLeadCondition = { [Op.or]: [{ source: { [Op.ne]: "clinic_registration" } }, { source: null }] };
@@ -92,7 +92,7 @@ export const getOperationalDashboard = async (tenant, query = {}, actor = null) 
     if (utmSource && utmSource.toLowerCase() !== "null") {
       const normalizedUtm = normalizeAttributionSource(utmSource);
       const knownUtmGroups = ["instagram", "facebook", "youtube", "google", "tiktok", "snapchat", "x", "linkedin", "pinterest", "reddit", "whatsapp", "bing", "yandex", "direct"];
-      addSourceCount(utmSources, knownUtmGroups.includes(normalizedUtm) ? `platform:${normalizedUtm}` : `utm:${normalizedUtm || utmSource.toLowerCase()}`);
+      addSourceCount(utmSources, knownUtmGroups.includes(normalizedUtm) ? `platform:${normalizedUtm}` : `utm:${utmSource}`);
     }
     if (row.service) services.set(row.service, (services.get(row.service) || 0) + 1);
   }

@@ -15,7 +15,7 @@ import { resolveOrCreateBirthwaveContact, serializeBirthwaveContact } from "./bi
 import { leadVisibilityWhere, assertCanViewLead, assertCanEditLead, isTenantAdmin } from "./birthwavePermissions.service.js";
 import { applyAppointmentStatusContinuationInTransaction, createAppointmentContinuationInTransaction } from "./birthwaveAppointmentContinuation.service.js";
 import { getOperationalDashboard } from "./birthwaveDashboard.service.js";
-import { attributionSourceLabel, attributionSourceWhere, getLandingPageSourceKey, isBirthwaveLandingPageSource, landingPageSourceWhere, normalizeAttributionSource, websiteSourceOnlyWhere } from "./birthwaveAttribution.js";
+import { attributionSourceLabel, attributionSourceWhere, getLandingPageSourceKey, isBirthwaveLandingPageSource, landingPageSourceWhere, normalizeAttributionSource, utmSourceGroupWhere, websiteSourceOnlyWhere } from "./birthwaveAttribution.js";
 import { resolveServiceForIntake } from "./birthwaveService.service.js";
 
 const httpError = (status, message) => {
@@ -191,7 +191,7 @@ const buildLeadWhere = (tenant, query = {}) => {
   }
   if (query.source_provider) where[Op.and] = [...(where[Op.and] || []), landingPageSourceWhere(query.source_provider)];
   if (query.utm_source_group) {
-    const sourceGroupWhere = attributionSourceWhere(query.utm_source_group);
+    const sourceGroupWhere = utmSourceGroupWhere(query.utm_source_group);
     if (sourceGroupWhere) where[Op.and] = [...(where[Op.and] || []), sourceGroupWhere];
   }
   // BW-SVC-001: canonical service filtering is by id, never by display text, so
@@ -234,11 +234,11 @@ const buildLeadWhere = (tenant, query = {}) => {
 
   if (query.utm_source) {
     const normalizedSource = normalizeAttributionSource(query.utm_source);
-    const sourceGroupWhere = normalizedSource ? attributionSourceWhere(normalizedSource) : null;
+    const sourceGroupWhere = normalizedSource ? utmSourceGroupWhere(normalizedSource) : null;
     where[Op.and] = [
       ...(where[Op.and] || []),
       sourceGroupWhere || literal(
-        `LOWER(JSON_UNQUOTE(JSON_EXTRACT(integration_metadata, '$.utm_source'))) = ${db.sequelize.escape(String(query.utm_source).trim().toLowerCase())}`,
+        `BINARY JSON_UNQUOTE(JSON_EXTRACT(integration_metadata, '$.utm_source')) = BINARY ${db.sequelize.escape(String(query.utm_source).trim())}`,
       ),
     ];
   }
@@ -746,13 +746,13 @@ export const getDashboard = async (tenant, query = {}, actor = null) => {
   if (query.source_provider) sourceWhere[Op.and] = [...(sourceWhere[Op.and] || []), landingPageSourceWhere(query.source_provider)];
   if (utmSourceValue) {
     const normalizedUtmSource = normalizeAttributionSource(utmSourceValue);
-    const groupedUtmWhere = normalizedUtmSource ? attributionSourceWhere(normalizedUtmSource) : null;
+    const groupedUtmWhere = normalizedUtmSource ? utmSourceGroupWhere(normalizedUtmSource) : null;
     sourceWhere[Op.and] = [...(sourceWhere[Op.and] || []), groupedUtmWhere || literal(
-      `LOWER(JSON_UNQUOTE(JSON_EXTRACT(integration_metadata, '$.utm_source'))) = ${db.sequelize.escape(utmSourceValue.toLowerCase())}`,
+      `BINARY JSON_UNQUOTE(JSON_EXTRACT(integration_metadata, '$.utm_source')) = BINARY ${db.sequelize.escape(utmSourceValue)}`,
     )];
   }
   if (query.utm_source_group) {
-    const sourceGroupWhere = attributionSourceWhere(query.utm_source_group);
+    const sourceGroupWhere = utmSourceGroupWhere(query.utm_source_group);
     if (sourceGroupWhere) sourceWhere[Op.and] = [...(sourceWhere[Op.and] || []), sourceGroupWhere];
   }
   const nonClinicLeadCondition = {
@@ -958,6 +958,7 @@ export const getDashboard = async (tenant, query = {}, actor = null) => {
     const normalizedUtmSource = normalizeAttributionSource(utmSource);
     if (normalizedUtmSource === "instagram") availableSources.add("instagram");
     else if (normalizedUtmSource === "facebook") availableSources.add("meta_ads");
+    else if (["youtube", "google", "tiktok", "snapchat", "x", "linkedin", "pinterest", "reddit", "whatsapp", "bing", "yandex", "direct"].includes(normalizedUtmSource)) availableSources.add(normalizedUtmSource);
     else availableSources.add(`utm:${rawUtmSource}`);
   }
   const sourceFilterOptions = new Map();
@@ -990,7 +991,7 @@ export const getDashboard = async (tenant, query = {}, actor = null) => {
     const normalizedUtmSource = normalizeAttributionSource(rawUtmSource);
     if (normalizedUtmSource) {
       const knownGroup = ["instagram", "facebook", "youtube", "google", "tiktok", "snapchat", "x", "linkedin", "pinterest", "reddit", "whatsapp", "bing", "yandex", "direct"].includes(normalizedUtmSource);
-      const value = knownGroup ? `platform:${normalizedUtmSource}` : `utm:${normalizedUtmSource}`;
+      const value = knownGroup ? `platform:${normalizedUtmSource}` : `utm:${rawUtmSource}`;
       addSourceFilterOption(value, knownGroup ? attributionSourceLabel(normalizedUtmSource) : rawUtmSource, "utm_source", rowOptions);
     }
   }
