@@ -190,6 +190,7 @@ const buildLeadWhere = (tenant, query = {}) => {
     else where.source = query.source;
   }
   if (query.source_provider) where[Op.and] = [...(where[Op.and] || []), landingPageSourceWhere(query.source_provider)];
+  if (query.exclude_source) where.source = { ...(where.source && typeof where.source === 'object' ? where.source : {}), [Op.ne]: query.exclude_source };
   if (query.utm_source_group) {
     const sourceGroupWhere = utmSourceGroupWhere(query.utm_source_group);
     if (sourceGroupWhere) where[Op.and] = [...(where[Op.and] || []), sourceGroupWhere];
@@ -270,14 +271,14 @@ export const listLeadUtmSources = async (tenant, query = {}, actor = null) => {
   const expression = literal("JSON_UNQUOTE(JSON_EXTRACT(integration_metadata, '$.utm_source'))");
   const rows = await db.BirthwaveLead.findAll({
     where,
-    attributes: [[expression, "utm_source"]],
+    attributes: [[expression, "utm_source"], [fn("COUNT", col("id")), "lead_count"]],
     group: [expression],
     order: [[expression, "ASC"]],
     raw: true,
   });
   return rows
-    .map((row) => row.utm_source)
-    .filter((value) => typeof value === "string" && value.trim() && value.trim().toLowerCase() !== "null");
+    .filter((row) => typeof row.utm_source === "string" && row.utm_source.trim() && row.utm_source.trim().toLowerCase() !== "null")
+    .map((row) => ({ value: row.utm_source, count: Number(row.lead_count) || 0 }));
 };
 
 export const listLeads = async (tenant, query = {}, actor = null) => {
