@@ -82,7 +82,7 @@ const leadListQuery = Joi.object({
   status: leadStatusInput.allow("").optional(),
   source: Joi.string().valid(...BIRTHWAVE_LEAD_SOURCES).allow("").optional(),
   source_kind: Joi.string().valid("website").optional(),
-  source_provider: Joi.string().valid(...BIRTHWAVE_WEBSITE_SOURCE_KEYS).optional(),
+  source_provider: Joi.string().valid(...BIRTHWAVE_WEBSITE_SOURCE_KEYS, "CLINIC_REGISTRATION").optional(),
   service_id: Joi.number().integer().positive().optional(),
   assigned_doctor_id: Joi.number().integer().positive().optional(),
   start_date: Joi.date().iso().optional(),
