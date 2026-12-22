@@ -49,6 +49,7 @@ import { ensureVlsPaymentStatusColumns } from "./database/migrations/ensureVlsPa
 import { ensureVlsConstitutionalBootcampColumns } from "./database/migrations/ensureVlsConstitutionalBootcampColumns.js";
 import { ensureVlsDopAiAssistedColumns } from "./database/migrations/ensureVlsDopAiAssistedColumns.js";
 import { ensureVlsAssessmentCallPreferenceColumns } from "./database/migrations/ensureVlsAssessmentCallPreferenceColumns.js";
+import { ensureVlsPropertyLawAssessmentColumns } from "./database/migrations/ensureVlsPropertyLawAssessmentColumns.js";
 import { ensureInvictusEnquiryColumns } from "./database/migrations/ensureInvictusEnquiryColumns.js";
 
 import ShantiEyeTechRouter from './modules/shantiEyeTech/shantiEyeTech.routes.js';
@@ -166,6 +167,7 @@ const connect_mysql = async () => {
     await ensurePhoenixFitnessWebsiteColumns();
     await ensurePhoenixFitnessChatNotifyColumns();
     await db.sequelize.sync();
+    await ensureVlsPropertyLawAssessmentColumns();
     await ensureBirthwaveLeadIntegrationColumns();
     await ensureBirthwavePrenatalYogaColumns();
     await ensureBirthwavePulseOSColumns();
