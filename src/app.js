@@ -48,11 +48,8 @@ import { ensurePixelEyeLeadNotesColumn } from "./database/migrations/ensurePixel
 import { ensureVlsPaymentStatusColumns } from "./database/migrations/ensureVlsPaymentStatusColumns.js";
 import { ensureVlsConstitutionalBootcampColumns } from "./database/migrations/ensureVlsConstitutionalBootcampColumns.js";
 import { ensureVlsDopAiAssistedColumns } from "./database/migrations/ensureVlsDopAiAssistedColumns.js";
-<<<<<<< Updated upstream
 import { ensureVlsAssessmentCallPreferenceColumns } from "./database/migrations/ensureVlsAssessmentCallPreferenceColumns.js";
-=======
 import { ensureVlsPropertyLawAssessmentColumns } from "./database/migrations/ensureVlsPropertyLawAssessmentColumns.js";
->>>>>>> Stashed changes
 import { ensureInvictusEnquiryColumns } from "./database/migrations/ensureInvictusEnquiryColumns.js";
 
 import ShantiEyeTechRouter from './modules/shantiEyeTech/shantiEyeTech.routes.js';
