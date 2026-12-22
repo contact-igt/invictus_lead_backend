@@ -90,6 +90,11 @@ export const vlsPropertyLawTable = (Sequelize, sequelize) => {
     },
     assessment_score: { type: Sequelize.INTEGER.UNSIGNED, allowNull: true },
     assessment_total: { type: Sequelize.INTEGER.UNSIGNED, allowNull: true },
+    sheet_sync_status: { type: Sequelize.STRING(20), allowNull: false, defaultValue: "pending" },
+    sheet_sync_attempts: { type: Sequelize.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+    sheet_sync_last_error: { type: Sequelize.TEXT, allowNull: true },
+    sheet_synced_at: { type: Sequelize.DATE, allowNull: true },
+    sheet_sync_next_attempt_at: { type: Sequelize.DATE, allowNull: true },
 
     page_name: {
       type: Sequelize.STRING,
