@@ -16,6 +16,8 @@ const RETRY_BATCH_SIZE = 50;
 const DEFAULT_SHEET_URL =
   "https://script.google.com/macros/s/AKfycbzVVIIbSADz1z5RnWVPU2SsZ510cnnQ-lz2TRv29fpejKSD5l0lvMjVeITEehFdt0VXbg/exec";
 const SHEET_URL = process.env.VLS_SHEET_WEBHOOK_URL || DEFAULT_SHEET_URL;
+const PROPERTY_LAW_SHEET_URL = process.env.VLS_PROPERTY_LAW_SHEET_WEBHOOK_URL ||
+  "https://script.google.com/macros/s/AKfycbzMM8z6rEWQRkuUc5yztF4-MeK_CeeIb8V7c99zFQQXBJf7f0gx3mPjM92QToeSI0HV2A/exec";
 const DOP_AI_ASSISTED_SHEET_URL = process.env.VLS_DOP_AI_ASSISTED_SHEET_WEBHOOK_URL ||
   "https://script.google.com/macros/s/AKfycbwEJkW8LbUaYO6kT_15vLTjuB-6BUR2291MxB7OGhgbB5LGrcEOvzLoruIHID2CHI88/exec";
 
@@ -70,6 +72,34 @@ const SYNC_TARGETS = {
       payment_status: value(record.payment_status),
       programm_date: value(record.programm_date),
       registered_date: value(record.registered_date),
+      ip_address: value(record.ip_address),
+      utm_source: value(record.utm_source),
+      utm_medium: value(record.utm_medium),
+      utm_campaign: value(record.utm_campaign),
+      utm_term: value(record.utm_term),
+      utm_content: value(record.utm_content),
+    }),
+  },
+  propertyLaw: {
+    model: () => db.VlsPropertyLaw,
+    webhookUrl: PROPERTY_LAW_SHEET_URL,
+    formType: "property_law",
+    buildFields: (record) => ({
+      registration_id: value(record.id),
+      program_type: value(record.program_type || "Course"),
+      name: value(record.name),
+      email: value(record.email),
+      mobile: value(record.mobile),
+      years_of_practice: value(record.years_of_practice),
+      professional_status: value(record.professional_status),
+      advisor_call_requested: value(record.advisor_call_requested),
+      preferred_call_time: value(record.preferred_call_time),
+      programm_date: value(record.programm_date),
+      registered_date: value(record.registered_date),
+      assessment_score: value(record.assessment_score),
+      assessment_total: value(record.assessment_total),
+      assessment_answers: JSON.stringify(record.assessment_answers || []),
+      page_name: value(record.page_name),
       ip_address: value(record.ip_address),
       utm_source: value(record.utm_source),
       utm_medium: value(record.utm_medium),
@@ -256,6 +286,7 @@ export const retryPendingSheetSyncs = async () => {
   await retryPendingSheetSyncsFor("constitutionalBootcamp");
   await retryPendingSheetSyncsFor("contact");
   await retryPendingSheetSyncsFor("course");
+  await retryPendingSheetSyncsFor("propertyLaw");
 };
 
 let schedulerRunning = false;

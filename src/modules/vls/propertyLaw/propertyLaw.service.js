@@ -2,6 +2,7 @@ import { Op } from "sequelize";
 import db from "../../../database/index.js";
 import { tenantSafe } from "../../../utils/tenantContext.js";
 import { normalizeClientKey, extractClientModuleKey } from "../../../utils/clientKey.js";
+import { attemptSheetSync } from "../vlsSheetSync.service.js";
 
 /**
  * Resolve a client_id from a raw client key string (for super-admin context).
@@ -58,7 +59,11 @@ export const registerPropertyLaw = async (data, clientId) => {
     utm_content,
   } = data;
 
-  return await db.VlsPropertyLaw.create({
+  const record = await db.VlsPropertyLaw.create({
+    // The schema's historical default can be "synced" on existing installs.
+    // Explicitly queue public submissions so attemptSheetSync claims the row.
+    sheet_sync_status: "pending",
+    sheet_sync_attempts: 0,
     client_id: clientId,
     name,
     email,
@@ -86,6 +91,8 @@ export const registerPropertyLaw = async (data, clientId) => {
     utm_term: utm_term ?? null,
     utm_content: utm_content ?? null,
   });
+  attemptSheetSync(record, "propertyLaw").catch(() => {});
+  return record;
 };
 
 /**
@@ -137,6 +144,7 @@ export const createPropertyLawByAdmin = async (data, tenant) => {
   } = data;
 
   return await db.VlsPropertyLaw.create({
+    sheet_sync_status: "skipped",
     client_id: clientId,
     name,
     email,
