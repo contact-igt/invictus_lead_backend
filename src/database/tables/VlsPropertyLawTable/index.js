@@ -29,10 +29,15 @@ export const vlsPropertyLawTable = (Sequelize, sequelize) => {
       },
     },
 
+    program_type: { type: Sequelize.STRING(30), allowNull: false, defaultValue: "Course" },
     years_of_practice: {
       type: Sequelize.STRING,
       allowNull: true,
     },
+
+    professional_status: { type: Sequelize.STRING(100), allowNull: true },
+    advisor_call_requested: { type: Sequelize.STRING(10), allowNull: true },
+    preferred_call_time: { type: Sequelize.STRING(50), allowNull: true },
 
     amount: {
       type: Sequelize.DECIMAL(10, 2),
@@ -69,6 +74,22 @@ export const vlsPropertyLawTable = (Sequelize, sequelize) => {
       type: Sequelize.STRING(50),
       allowNull: true,
     },
+
+    assessment_answers: {
+      type: Sequelize.JSON,
+      allowNull: true,
+      get() {
+        const stored = this.getDataValue("assessment_answers");
+        if (typeof stored !== "string") return stored;
+        try {
+          return JSON.parse(stored);
+        } catch {
+          return null;
+        }
+      },
+    },
+    assessment_score: { type: Sequelize.INTEGER.UNSIGNED, allowNull: true },
+    assessment_total: { type: Sequelize.INTEGER.UNSIGNED, allowNull: true },
 
     page_name: {
       type: Sequelize.STRING,

@@ -8,7 +8,11 @@ const propertyLawRegistrationSchema = Joi.object({
   // Accept camelCase from landing page
   yearsOfPractice: Joi.string().trim().optional().allow(null, ""),
   // Accept snake_case too (admin/test clients)
+  program_type: Joi.string().valid("Course", "Masterclass").optional(),
   years_of_practice: Joi.string().trim().optional().allow(null, ""),
+  professional_status: Joi.string().trim().optional().allow(null, ""),
+  advisor_call_requested: Joi.string().valid("Yes", "No").optional().allow(null, ""),
+  preferred_call_time: Joi.string().trim().optional().allow(null, ""),
 
   amount: Joi.number().optional().allow(null),
   programm_date: Joi.string().trim().optional().allow(null, ""),
@@ -22,6 +26,18 @@ const propertyLawRegistrationSchema = Joi.object({
     .optional()
     .default("attempted")
     .allow(null, ""),
+
+  assessment_answers: Joi.array()
+    .items(Joi.object({
+      question_id: Joi.string().trim().required(),
+      question_text: Joi.string().trim().optional().allow(null, ""),
+      selected_option_id: Joi.string().trim().required(),
+      selected_answer: Joi.string().trim().optional().allow(null, ""),
+    }).unknown(false))
+    .optional()
+    .allow(null),
+  assessment_score: Joi.number().integer().min(0).optional().allow(null),
+  assessment_total: Joi.number().integer().min(0).optional().allow(null),
 
   page_name: Joi.string().trim().optional().allow(null, ""),
 
