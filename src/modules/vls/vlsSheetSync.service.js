@@ -17,7 +17,7 @@ const DEFAULT_SHEET_URL =
   "https://script.google.com/macros/s/AKfycbzVVIIbSADz1z5RnWVPU2SsZ510cnnQ-lz2TRv29fpejKSD5l0lvMjVeITEehFdt0VXbg/exec";
 const SHEET_URL = process.env.VLS_SHEET_WEBHOOK_URL || DEFAULT_SHEET_URL;
 const PROPERTY_LAW_SHEET_URL = process.env.VLS_PROPERTY_LAW_SHEET_WEBHOOK_URL ||
-  "https://script.google.com/macros/s/AKfycbyBeKWbe4nf7fR4TR959XooX6fxIKAH8tut5uqoeph0JNEz8szDSzyPMQnGqhVDXaLdVw/exec";
+  "https://script.google.com/macros/s/AKfycbxP1pMNRUK-8d1cydTcR_F3RUjDrovP4mb53nHlB4i0-DPR8t4yZ8_h-_j-yAG-RxGgRA/exec";
 const DOP_AI_ASSISTED_SHEET_URL = process.env.VLS_DOP_AI_ASSISTED_SHEET_WEBHOOK_URL ||
   "https://script.google.com/macros/s/AKfycbwEJkW8LbUaYO6kT_15vLTjuB-6BUR2291MxB7OGhgbB5LGrcEOvzLoruIHID2CHI88/exec";
 
