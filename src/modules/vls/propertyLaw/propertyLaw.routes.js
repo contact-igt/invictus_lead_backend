@@ -1,6 +1,8 @@
 import express from "express";
+import Joi from "joi";
 import {
   registerPropertyLawHandler,
+  savePropertyLawAssessmentHandler,
   createPropertyLawAdminHandler,
   updatePropertyLawHandler,
   getPropertyLawHandler,
@@ -22,6 +24,22 @@ router.post(
   validatePropertyLawRegistration,
   registerPropertyLawHandler,
 );
+router.patch("/:id/assessment", resolvePublicTenantForModule("vls_law"), (req, res, next) => {
+  const { error, value } = Joi.object({
+    mobile: Joi.string().trim().required(),
+    assessment_answers: Joi.array().items(Joi.object({
+      question_id: Joi.string().trim().required(),
+      question_text: Joi.string().trim().required(),
+      selected_option_id: Joi.string().trim().required(),
+      selected_answer: Joi.string().trim().required(),
+    }).unknown(false)).min(1).required(),
+    assessment_score: Joi.number().integer().min(0).required(),
+    assessment_total: Joi.number().integer().min(1).required(),
+  }).validate(req.body, { abortEarly: false, stripUnknown: true });
+  if (error) return res.status(400).json({ message: "Validation error", details: error.details.map((item) => item.message) });
+  req.body = value;
+  return savePropertyLawAssessmentHandler(req, res, next);
+});
 
 // ── Protected: Admin CRUD ─────────────────────────────────────────────────────
 router.use(authenticateToken, attachTenantContext, scopeSuperAdminToClient("vls_law"));

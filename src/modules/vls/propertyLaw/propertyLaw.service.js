@@ -95,6 +95,23 @@ export const registerPropertyLaw = async (data, clientId) => {
   return record;
 };
 
+/** Save assessment answers onto the registration created by the first form. */
+export const savePropertyLawAssessment = async (id, data, clientId) => {
+  const record = await db.VlsPropertyLaw.findOne({ where: { id, client_id: clientId, mobile: data.mobile } });
+  if (!record) throw Object.assign(new Error("Registration not found"), { status: 404 });
+  await record.update({
+    assessment_answers: data.assessment_answers,
+    assessment_score: data.assessment_score,
+    assessment_total: data.assessment_total,
+    sheet_sync_status: "pending",
+    sheet_sync_attempts: 0,
+    sheet_sync_last_error: null,
+    sheet_sync_next_attempt_at: null,
+  });
+  attemptSheetSync(record, "propertyLaw").catch(() => {});
+  return record;
+};
+
 /**
  * Create a property law record from the admin panel (authenticated, tenant-scoped).
  * Super-admin resolves client_id from _client_key sent by DynamicSection.
