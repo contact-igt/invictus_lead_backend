@@ -24,7 +24,7 @@ router.post(
   validatePropertyLawRegistration,
   registerPropertyLawHandler,
 );
-router.patch("/:id/assessment", resolvePublicTenantForModule("vls_law"), (req, res, next) => {
+router.post("/:id/assessment", resolvePublicTenantForModule("vls_law"), (req, res, next) => {
   const { error, value } = Joi.object({
     mobile: Joi.string().trim().required(),
     assessment_answers: Joi.array().items(Joi.object({
