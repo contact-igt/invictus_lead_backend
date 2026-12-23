@@ -10,7 +10,8 @@ import {
 
 export const savePropertyLawAssessmentHandler = async (req, res) => {
   try {
-    const record = await savePropertyLawAssessment(Number(req.params.id), req.body, req.publicTenantId);
+    const registrationId = req.params.id ?? req.body.registration_id;
+    const record = await savePropertyLawAssessment(Number(registrationId), req.body, req.publicTenantId);
     return res.status(200).json({ message: "Assessment saved", data: record });
   } catch (err) {
     const status = err.status || resolveErrorStatus(err.message);
