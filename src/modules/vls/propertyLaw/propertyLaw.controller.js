@@ -1,11 +1,22 @@
 import {
   registerPropertyLaw,
+  savePropertyLawAssessment,
   createPropertyLawByAdmin,
   updatePropertyLawById,
   listPropertyLaw,
   getPropertyLawById,
   deletePropertyLawById,
 } from "./propertyLaw.service.js";
+
+export const savePropertyLawAssessmentHandler = async (req, res) => {
+  try {
+    const record = await savePropertyLawAssessment(Number(req.params.id), req.body, req.publicTenantId);
+    return res.status(200).json({ message: "Assessment saved", data: record });
+  } catch (err) {
+    const status = err.status || resolveErrorStatus(err.message);
+    return res.status(status).json({ message: err.message });
+  }
+};
 
 const resolveErrorStatus = (message = "") => {
   const msg = message.toLowerCase();
