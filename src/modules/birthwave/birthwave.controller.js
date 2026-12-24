@@ -142,11 +142,11 @@ export const exportLeadsHandler = async (req, res, next) => {
     const leads = await listLeadsForExport(req.tenant, req.query, req.user);
 
     // Clinic registrations mirror the clinic's own check-in sheet column
-    // order (Date of visit, Name, DOB, Phone, Email, Address, Concern,
+    // order (Date of visit, Name, DOB, Age, Phone, Email, Address, Concern,
     // Referred by) so the download matches what staff see on screen.
     const headers = [
       ...(isClinicView
-        ? ["Date of visit", "Name", "DOB", "Phone", "Email", "Address", "Here for", "Referred by"]
+        ? ["Date of visit", "Name", "DOB", "Age", "Phone", "Email", "Address", "Here for", "Referred by"]
         : ["Name", "Phone", ...(isInstagramView ? ["Instagram"] : []), "Service"]),
       "Source",
       "Status",
@@ -178,6 +178,7 @@ export const exportLeadsHandler = async (req, res, next) => {
               clinic.clinic_date || clinic.registered_at || lead.created_at || "",
               lead.name,
               clinic.date_of_birth || "",
+              clinic.age ?? "",
               lead.phone || "",
               lead.email || "",
               clinicAddress,

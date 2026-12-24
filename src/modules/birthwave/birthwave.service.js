@@ -52,7 +52,23 @@ const serializeDoctor = (row) => ({
   active: Boolean(row.active),
 });
 
+const clinicAgeAtVisit = (clinic, createdAt) => {
+  const dob = clinic.date_of_birth;
+  const visit = clinic.clinic_date || clinic.registered_at || createdAt;
+  if (!dob || !visit) return null;
+  const birth = new Date(dob);
+  const date = new Date(visit);
+  if (isNaN(birth.getTime()) || isNaN(date.getTime())) return null;
+  // Registration timestamps may fall on the previous UTC day.
+  const visitDay = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata" }).format(date);
+  if (dob > visitDay) return null;
+  const birthdayPending = visitDay.slice(5) < birth.toISOString().slice(5, 10);
+  return Number(visitDay.slice(0, 4)) - birth.getUTCFullYear() - Number(birthdayPending);
+};
+
 const serializeLead = (row) => {
+  const metadata = row.integration_metadata;
+  const clinic = metadata?.clinic_registration;
   const doctor = row.assignedDoctor;
   return {
     id: row.id,
@@ -93,7 +109,9 @@ const serializeLead = (row) => {
     source_external_id: row.source_external_id ?? null,
     source_key: row.integration_metadata?.source_page ??
       (row.source_provider?.startsWith?.("birthwave_") ? row.source_provider : null),
-    integration_metadata: row.integration_metadata ?? null,
+    integration_metadata: clinic
+      ? { ...metadata, clinic_registration: { ...clinic, age: clinicAgeAtVisit(clinic, row.created_at) } }
+      : metadata ?? null,
     contact_review_required: Boolean(row.integration_metadata?.contact_review_required),
     custom_fields: row.custom_fields ?? {},
     created_at: row.created_at,
